@@ -1037,17 +1037,20 @@ fun ProdutoCard(
 
     Card(
         modifier = modifier.clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = FundoBranco),
         border = androidx.compose.foundation.BorderStroke(1.dp, productBorder),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 6.dp,
+            pressedElevation = 8.dp
+        )
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(120.dp)
-                    .padding(8.dp),
+                    .height(128.dp)
+                    .padding(10.dp),
                 contentAlignment = Alignment.Center
             ) {
                 ProdutoArtwork(
@@ -1059,29 +1062,29 @@ fun ProdutoCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 10.dp)
+                    .padding(horizontal = 14.dp, vertical = 12.dp)
             ) {
                 Text(
                     text = "💬 Frete a combinar",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AzulPrimario
+                    fontSize = 10.5.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = AzulPrimario.copy(alpha = 0.9f)
                 )
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
                     text = produto.nome,
-                    fontSize = 13.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = TextoEscuro,
                     minLines = 2,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    lineHeight = 17.sp
+                    lineHeight = 19.sp
                 )
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1090,15 +1093,15 @@ fun ProdutoCard(
                 ) {
                     Text(
                         text = "R$ ${"%.2f".format(produto.preco).replace('.', ',')}",
-                        fontSize = 15.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = VerdeBotanico
+                        color = AzulPrimario
                     )
 
                     Box(
                         modifier = Modifier
-                            .size(34.dp)
-                            .shadow(2.dp, CircleShape)
+                            .size(38.dp)
+                            .shadow(3.dp, CircleShape)
                             .clip(CircleShape)
                             .background(AzulPrimario)
                             .clickable(
@@ -1112,7 +1115,7 @@ fun ProdutoCard(
                             imageVector = Icons.Default.Add,
                             contentDescription = "Adicionar ao carrinho",
                             tint = Color.White,
-                            modifier = Modifier.size(19.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 }
