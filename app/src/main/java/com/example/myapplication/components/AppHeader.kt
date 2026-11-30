@@ -1,23 +1,18 @@
 package com.example.myapplication.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -27,13 +22,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -43,25 +41,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myapplication.R
-import com.example.myapplication.ui.theme.AzulPrimario
-import com.example.myapplication.ui.theme.AzulSafiraProfundo
-import com.example.myapplication.ui.theme.AzulOceano
-import com.example.myapplication.ui.theme.OuroChampanhe
-import com.example.myapplication.ui.theme.AzulEscuro
 import com.example.myapplication.ui.theme.AmareloDestaque
+import com.example.myapplication.ui.theme.AzulOceano
+import com.example.myapplication.ui.theme.AzulSafiraProfundo
 import com.example.myapplication.ui.theme.MyApplicationTheme
+import com.example.myapplication.ui.theme.OuroChampanhe
 
-/**
- * Componente reutilizável de Cabeçalho da Casa da Faxina.
- *
- * Implementa exatamente a estrutura visual do layout XML fornecido:
- * - Fundo Azul (#0047BB / AzulPrimario) com elevação 4.dp
- * - Seta de Voltar (na esquerda quando onBackClick != null)
- * - Logo e Títulos centralizados:
- *     "CASA DA FAXINA" (Branco 16sp bold)
- *     "PRODUTOS DE LIMPEZA" (Amarelo #FFD500 10sp)
- * - Slot de Ações à direita para WhatsApp (24dp) e Carrinho (28dp) com Badge Amarela e texto preto em negrito.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CasaDaFaxinaHeader(
@@ -72,7 +57,7 @@ fun CasaDaFaxinaHeader(
     onAdminAccess: () -> Unit = {},
     actions: @Composable (RowScope.() -> Unit) = {}
 ) {
-    val cliquesLogo = remember { mutableIntStateOf(0) }
+    var cliquesLogo by remember { mutableIntStateOf(0) }
 
     val headerShape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
     val headerGradient = Brush.verticalGradient(
@@ -85,21 +70,13 @@ fun CasaDaFaxinaHeader(
             .shadow(10.dp, headerShape)
             .clip(headerShape)
             .background(headerGradient)
-            .drawBehind {
-                val lineHeight = 1.5.dp.toPx()
-                val lineY = size.height - lineHeight / 2f
-                drawLine(
-                    color = OuroChampanhe,
-                    start = androidx.compose.ui.geometry.Offset(0f, lineY),
-                    end = androidx.compose.ui.geometry.Offset(size.width, lineY),
-                    strokeWidth = lineHeight
-                )
-            },
+            .statusBarsPadding(),
         shape = headerShape,
         shadowElevation = 0.dp,
         color = Color.Transparent
     ) {
         TopAppBar(
+            modifier = Modifier.statusBarsPadding(),
             title = {
                 Box(
                     modifier = Modifier.fillMaxWidth(),
@@ -108,9 +85,9 @@ fun CasaDaFaxinaHeader(
                     if (showBrandTitle || title == "Casa da Faxina" || title.isBlank()) {
                         Column(
                             modifier = Modifier.clickable {
-                                cliquesLogo.intValue++
-                                if (cliquesLogo.intValue >= 5) {
-                                    cliquesLogo.intValue = 0
+                                cliquesLogo++
+                                if (cliquesLogo >= 5) {
+                                    cliquesLogo = 0
                                     onAdminAccess()
                                 }
                             },
@@ -121,14 +98,16 @@ fun CasaDaFaxinaHeader(
                                 text = "CASA DA FAXINA",
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp,
+                                fontSize = 18.sp,
+                                letterSpacing = 1.sp,
                                 textAlign = TextAlign.Center
                             )
                             Text(
                                 text = "PRODUTOS DE LIMPEZA",
-                                color = AmareloDestaque,
+                                color = OuroChampanhe,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 10.sp,
+                                fontSize = 11.sp,
+                                letterSpacing = 0.5.sp,
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -209,7 +188,13 @@ fun CasaDaFaxinaHeaderPreview() {
             title = "Casa da Faxina",
             onBackClick = {},
             actions = {
-                IconButton(onClick = {}) {
+                IconButton(
+                    onClick = {},
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.15f))
+                ) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_whatsapp),
                         contentDescription = "WhatsApp",
@@ -217,7 +202,13 @@ fun CasaDaFaxinaHeaderPreview() {
                         modifier = Modifier.size(24.dp)
                     )
                 }
-                IconButton(onClick = {}) {
+                IconButton(
+                    onClick = {},
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.15f))
+                ) {
                     BadgedBox(
                         badge = {
                             CircularCartBadge(count = 2)
@@ -227,7 +218,7 @@ fun CasaDaFaxinaHeaderPreview() {
                             painter = painterResource(id = R.drawable.ic_cart),
                             contentDescription = "Carrinho",
                             tint = Color.White,
-                            modifier = Modifier.size(28.dp)
+                            modifier = Modifier.size(26.dp)
                         )
                     }
                 }

@@ -13,7 +13,7 @@ interface ProdutoDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(produto: ProdutoEntity)
 
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(produtos: List<ProdutoEntity>)
 
     @Update

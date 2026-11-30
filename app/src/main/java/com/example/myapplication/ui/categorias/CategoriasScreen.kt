@@ -140,42 +140,54 @@ val todosProdutosCategorias = listOf(
         nome = "Desengraxante Concentrado 1L",
         preco = 32.90,
         categoria = "Pisos",
-        descricao = "Remove óleos, graxas e sujeiras pesadas sem agredir o piso."
+        imagemRes = R.drawable.produto_porcelanato,
+        descricao = "Remove óleos, graxas e sujeiras pesadas sem agredir o piso.",
+        fotosGaleria = listOf(R.drawable.produto_porcelanato, R.drawable.produto_detalhe_hero, R.drawable.banner_mascote_piso)
     ),
     Produto(
         id = "6",
         nome = "Cera Auto Brilho Acrílica 1L",
         preco = 38.50,
         categoria = "Pisos",
-        descricao = "Brilho espelhado e camada protetora antiderrapante de alta durabilidade."
+        imagemRes = R.drawable.produto_laminado,
+        descricao = "Brilho espelhado e camada protetora antiderrapante de alta durabilidade.",
+        fotosGaleria = listOf(R.drawable.produto_laminado, R.drawable.cat_pisos, R.drawable.produto_detalhe_hero)
     ),
     Produto(
         id = "7",
         nome = "Aromatizador de Ambientes 500ml",
         preco = 24.90,
         categoria = "Tecidos",
-        descricao = "Fragrância suave e refrescante para salas, quartos e tecidos."
+        imagemRes = R.drawable.produto_tapetes,
+        descricao = "Fragrância suave e refrescante para salas, quartos e tecidos.",
+        fotosGaleria = listOf(R.drawable.produto_tapetes, R.drawable.cat_tecidos, R.drawable.banner_mascote_sala)
     ),
     Produto(
         id = "8",
         nome = "Removedor de Manchas para Tecidos",
         preco = 27.90,
         categoria = "Tecidos",
-        descricao = "Ação rápida contra manchas difíceis em sofás, colchões e tapetes."
+        imagemRes = R.drawable.cat_tecidos,
+        descricao = "Ação rápida contra manchas difíceis em sofás, colchões e tapetes.",
+        fotosGaleria = listOf(R.drawable.cat_tecidos, R.drawable.produto_tapetes, R.drawable.banner_mascote_sala)
     ),
     Produto(
         id = "9",
         nome = "Mop Giratório Pro com Balde",
         preco = 79.90,
         categoria = "Acessórios",
-        descricao = "Sistema de centrifugação 360° para limpeza rápida sem molhar as mãos."
+        imagemRes = R.drawable.cat_acessorios,
+        descricao = "Sistema de centrifugação 360° para limpeza rápida sem molhar as mãos.",
+        fotosGaleria = listOf(R.drawable.cat_acessorios, R.drawable.banner_mascote_piso)
     ),
     Produto(
         id = "10",
         nome = "Rodo Mágico com Esponja PVA",
         preco = 39.90,
         categoria = "Acessórios",
-        descricao = "Alta absorção de líquidos e poeira com alavanca espremedora."
+        imagemRes = R.drawable.cat_acessorios,
+        descricao = "Alta absorção de líquidos e poeira com alavanca espremedora.",
+        fotosGaleria = listOf(R.drawable.cat_acessorios, R.drawable.banner_mascote_piso)
     )
 )
 

@@ -1,29 +1,23 @@
 package com.example.myapplication
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,169 +27,142 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.example.myapplication.ui.theme.AzulCobalto
+import android.media.MediaPlayer
+import android.view.HapticFeedbackConstants
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalContext
 import com.example.myapplication.ui.theme.AzulSafiraProfundo
 import com.example.myapplication.ui.theme.MyApplicationTheme
-import com.example.myapplication.ui.theme.OuroChampanhe
+import kotlinx.coroutines.delay
 
 @Composable
 fun SplashScreen(
     modifier: Modifier = Modifier,
     onNavigateNext: () -> Unit = {}
 ) {
-    var entranceStarted by remember { mutableStateOf(false) }
+    val isPreview = LocalInspectionMode.current
+    val view = LocalView.current
+    var entranceStarted by remember { mutableStateOf(isPreview) }
+    var isExiting by remember { mutableStateOf(false) }
+    var hasTriggeredNavigation by remember { mutableStateOf(false) }
+
     val entrance by animateFloatAsState(
         targetValue = if (entranceStarted) 1f else 0f,
-        animationSpec = tween(durationMillis = 900, easing = FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = 700, easing = FastOutSlowInEasing),
         label = "splashEntrance"
     )
-    val progress = remember { Animatable(0f) }
+
+    val exitProgress by animateFloatAsState(
+        targetValue = if (isExiting) 1f else 0f,
+        animationSpec = tween(durationMillis = 350, easing = FastOutSlowInEasing),
+        label = "splashExit"
+    )
 
     LaunchedEffect(Unit) {
-        entranceStarted = true
-        progress.animateTo(
-            targetValue = 1f,
-            animationSpec = tween(durationMillis = 2200, easing = LinearEasing)
-        )
-        onNavigateNext()
+        if (!isPreview) {
+            entranceStarted = true
+            // Sem som por enquanto (adicione R.raw.splash_sound ao diretório res/raw se desejar)
+            delay(7000L)
+            if (!isExiting && !hasTriggeredNavigation) {
+                isExiting = true
+            }
+        }
     }
 
-    val capsuleShape = RoundedCornerShape(20.dp)
-    val capsuleBorder = Brush.linearGradient(
-        colors = listOf(OuroChampanhe, AzulCobalto)
+    LaunchedEffect(isExiting) {
+        if (isExiting && !hasTriggeredNavigation && !isPreview) {
+            delay(350L)
+            if (!hasTriggeredNavigation) {
+                hasTriggeredNavigation = true
+                onNavigateNext()
+            }
+        }
+    }
+
+    val layerAlpha = (entrance * (1f - exitProgress)).coerceIn(0f, 1f)
+
+    // Efeito de "respiração" / pulsação sutil e elegante
+    val infiniteTransition = rememberInfiniteTransition(label = "splashPulse")
+    val pulseScale by infiniteTransition.animateFloat(
+        initialValue = 1.0f,
+        targetValue = 1.03f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2500, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "pulseScale"
     )
+
+    // Zoom suave de entrada (92% -> 100%) combinado com a pulsação
+    val mainImageScale = (0.92f + 0.08f * entrance) * pulseScale * (1f + 0.03f * exitProgress)
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFF072456),
+                        AzulSafiraProfundo,
+                        Color(0xFF083275),
+                        AzulSafiraProfundo,
+                        Color(0xFF05193B)
+                    )
+                )
+            )
             .clickable(
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() }
             ) {
-                onNavigateNext()
-            }
+                // Feedback tátil ao tocar na splash
+                view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                if (!isExiting && !hasTriggeredNavigation && !isPreview) {
+                    isExiting = true
+                }
+            },
+        contentAlignment = Alignment.Center
     ) {
-        // A arte original já reúne mascote, logo e cenário: ela entra como uma peça única.
-        Image(
-            painter = painterResource(id = R.drawable.splash_screen_art),
-            contentDescription = "Mascote e identidade visual da Casa da Faxina",
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    alpha = entrance
-                    val scale = 1.025f - 0.025f * entrance
-                    scaleX = scale
-                    scaleY = scale
-                },
-            contentScale = ContentScale.Crop,
-            alignment = Alignment.Center
-        )
-
-        // Suave clareamento na base para encobrir o slogan impresso atrás da barra do sistema.
         Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .height(64.dp)
-                .background(
-                    Brush.verticalGradient(
-                        colorStops = arrayOf(
-                            0f to Color.Transparent,
-                            0.38f to Color.White,
-                            1f to Color.White
-                        )
-                    )
-                )
-        )
-
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
         ) {
-            val density = LocalDensity.current
-            val widthPx = with(density) { maxWidth.toPx() }
-            val heightPx = with(density) { maxHeight.toPx() }
-
-            // Luz de estúdio branca bem leve, concentrada no mascote e na marca.
-            Box(
+            // Fundo com brilho suave
+            Image(
+                painter = painterResource(id = R.drawable.capa_sarinha),
+                contentDescription = null,
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(
-                        Brush.radialGradient(
-                            colors = listOf(
-                                Color.White.copy(alpha = 0.18f),
-                                Color.White.copy(alpha = 0.08f),
-                                Color.Transparent
-                            ),
-                            center = Offset(widthPx / 2f, heightPx * 0.48f),
-                            radius = widthPx * 0.82f
-                        )
-                    )
-            )
-
-            // Slogan em cápsula, sobre a área já impressa na arte original.
-            Column(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .fillMaxWidth()
-                    .padding(horizontal = 28.dp)
-                    .padding(top = maxHeight * 0.66f)
-                    .shadow(10.dp, capsuleShape)
-                    .clip(capsuleShape)
-                    .background(Color.White.copy(alpha = 0.97f))
-                    .border(1.dp, capsuleBorder, capsuleShape)
-                    .padding(horizontal = 16.dp, vertical = 10.dp)
                     .graphicsLayer {
-                        alpha = entrance
-                        val scale = 0.96f + 0.04f * entrance
-                        scaleX = scale
-                        scaleY = scale
+                        alpha = 0.35f * layerAlpha
+                        scaleX = mainImageScale * 1.15f
+                        scaleY = mainImageScale * 1.15f
                     },
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "Seu cuidado com a casa,\nna palma da mão",
-                    color = AzulSafiraProfundo,
-                    fontSize = 16.sp,
-                    lineHeight = 20.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center
-                )
-
-                Box(
-                    modifier = Modifier
-                        .padding(top = 8.dp)
-                        .width(96.dp)
-                        .height(3.dp)
-                        .clip(CircleShape)
-                        .background(AzulCobalto.copy(alpha = 0.16f))
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(progress.value)
-                            .fillMaxHeight()
-                            .background(OuroChampanhe, CircleShape)
-                    )
-                }
-            }
-
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.Center
+            )
+            // Imagem principal com surgimento e respiração sutil
+            Image(
+                painter = painterResource(id = R.drawable.capa_sarinha),
+                contentDescription = "Mascote e identidade visual Casa da Faxina",
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        alpha = layerAlpha
+                        scaleX = mainImageScale
+                        scaleY = mainImageScale
+                    },
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.Center
+            )
         }
     }
 }

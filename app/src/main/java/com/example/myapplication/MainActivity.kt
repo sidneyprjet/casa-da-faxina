@@ -81,12 +81,10 @@ class MainActivity : ComponentActivity() {
         appDatabase = AppDatabase.getDatabase(applicationContext)
         lifecycleScope.launch(Dispatchers.IO) {
             val produtoDao = appDatabase.produtoDao()
-            if (produtoDao.getProductCount() == 0) {
-                val produtosIniciais = (produtosExemplo + todosProdutosCategorias)
-                    .distinctBy { it.id }
-                    .map { it.toEntity() }
-                produtoDao.insertAll(produtosIniciais)
-            }
+            val produtosIniciais = (produtosExemplo + todosProdutosCategorias)
+                .distinctBy { it.id }
+                .map { it.toEntity() }
+            produtoDao.insertAll(produtosIniciais)
         }
 
         val metricsPreferences = getSharedPreferences(METRICS_PREFERENCES, MODE_PRIVATE)

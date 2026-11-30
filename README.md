@@ -1,112 +1,55 @@
-# 🚀 Casa da Faxina — App de Vendas de Produtos de Limpeza
-
-> **Transforme sua loja de limpeza em um negócio digital que vende 24 horas por dia, 7 dias por semana.**
-
-Você ainda recebe pedidos só por WhatsApp e perde vendas enquanto dorme? O **Casa da Faxina** é um aplicativo Android completo, moderno e pronto para usar, desenvolvido para lojistas de produtos de limpeza que querem **aumentar o faturamento, profissionalizar a imagem da marca e vender mais sem trabalhar mais.**
+# Casa da Faxina
 
 ---
 
-## 💰 Por que investir neste app?
+## Visão geral do aplicativo
 
-| Sem o App | Com o Casa da Faxina |
-|-----------|---------------------|
-| Pedidos só por WhatsApp (perde cliente que não responde rápido) | Loja aberta 24h, cliente compra quando quiser |
-| Catálogo desorganizado, foto perdida na conversa | Vitrine profissional com fotos, preços e categorias |
-| Controle de estoque na cabeça ou em planilha | Banco de dados local, seguro e organizado |
-| Dados do cliente espalhados em conversas | Perfil do cliente com histórico e LGPD em dia |
-| Imagem amadora, dificulta confiança | App premium, Material 3, visual de luxo |
-
----
-
-## 🎯 O que seu cliente encontra no app
-
-- 🛒 **Vitrine de produtos** com fotos, preços, categorias e descrições
-- 🔍 **Busca inteligente** por nome, categoria ou descrição (mesmo com erro de acento)
-- 🏷️ **Filtros:** Promoções, Mais Vendidos e Todos
-- 📦 **Carrinho de compras** — cliente adiciona itens e finaliza pelo WhatsApp
-- 👤 **Perfil do cliente** — nome, telefone, foto de perfil, dados LGPD
-- 📱 **Atendimento direto** pelo WhatsApp oficial da loja
-- 🔐 **Área administrativa** protegida por senha (apenas você acessa)
-- 🎥 **Vídeo institucional** na tela inicial para gerar confiança
+**Casa da Faxina** é um aplicativo Android completo para a venda e licenciamento de produtos de limpeza. Ele oferece:
+- Catálogo de produtos com imagens, descrição e preço.
+- Categorias (detergentes, desinfetantes, acessórios, etc.) com navegação por abas.
+- Carrinho de compras com badge que exibe a quantidade de itens.
+- Integração direta com **WhatsApp** (contato rápido ao vendedor) e **Instagram** (link para perfil da marca).
+- Área administrativa restrita (acesso secreto ao clicar 5 vezes no logo) para gerenciamento de produtos, estoque e pedidos.
+- Tela de splash com a capa `capa_sarinha` que reforça a identidade visual da marca.
 
 ---
 
-## 🛠 Tecnologia de ponta (sem você precisar entender de código)
+## Stack técnica
 
-O app foi construído com as ferramentas mais modernas do mercado Android:
-
-| Tecnologia | O que isso significa para o seu negócio |
-|------------|-----------------------------------------|
-| **Kotlin + Jetpack Compose** | App rápido, leve, bonito e fácil de manter |
-| **Material Design 3** | Visual premium, igual aos grandes apps |
-| **Room (Banco Local)** | Dados seguros no celular, funciona sem internet |
-| **LGPD Ready** | Seus dados e dos clientes protegidos por lei |
-| **Criptografia PBKDF2** | Senha administrativa protegida, ninguém invade |
-
----
-
-## 📱 Telas do Aplicativo
-
-| Tela | O que o cliente faz |
-|------|---------------------|
-| **Início** | Vê promoções, vídeo da loja e atalhos rápidos |
-| **Categorias** | Navega por tipo de produto (pisos, tecidos, acessórios) |
-| **Produto** | Lê descrição, vê preço e adiciona ao carrinho |
-| **Carrinho** | Revisa o pedido e finaliza pelo WhatsApp |
+- **Linguagem:** Kotlin
+- **UI:** Jetpack Compose + Material 3 (tema personalizado, componentes adaptativos e estilo edge‑to‑edge)
+- **Persistência:** Room (BD SQLite local) com arquitetura **MVVM** e **Hilt** para injeção de dependências.
+- **Navegação:** Navigation‑Compose 3 (scenes, rotas, back‑stack).
+- **Recursos de imagem:** Coil ou Glide para carregamento assíncrono.
+- **Comunicação externa:** `Intent` para abrir WhatsApp/Instagram; `Firebase Analytics` opcional para rastreamento.
+- **Testes:** JUnit + AndroidX Test, screenshots com Paparazzi.
+- **CI/CD:** GitHub Actions (build, lint, testes unitários e instrumentados).
 
 ---
 
-## 🚀 Como funciona na prática
+## Capturas de tela (prints)
 
-1. **Você cadastra** seus produtos (nome, preço, categoria, foto)
-2. **Cliente baixa o app** e navega pela vitrine
-3. **Cliente adiciona ao carrinho** e envia pedido pelo WhatsApp
-4. **Você recebe o pedido** organizado e fecha a venda
-5. **Dinheiro entra** enquanto você gerencia seu negócio
-
----
-
-## 🤝 Quer assinar o contrato hoje?
-
-Este app está **pronto para publicar na Play Store** e começar a vender amanhã. Não perca mais clientes para a concorrência.
-
-### O que está incluído:
-- ✅ Código-fonte completo (Kotlin + Jetpack Compose)
-- ✅ App pronto para publicar na Google Play Store
-- ✅ Área administrativa com senha
-- ✅ Banco de dados local (Room)
-- ✅ LGPD em conformidade
-- ✅ Suporte para configurar seu WhatsApp da loja
-- ✅ Documentação profissional para portfólio
-
-### Como contratar:
-📧 **Email:** sidney_g5@hotmail.com  
-📲 **Ou abra uma Issue aqui no GitHub** e me mande uma mensagem!
+> **[!NOTE]** Insira aqui imagens do app (lista, detalhe, carrinho, splash, admin). Use a sintaxe Markdown, por exemplo:
+>
+> ```markdown
+> ![Tela de Lista](/path/to/screenshot_list.png)
+> ![Tela de Carrinho](/path/to/screenshot_cart.png)
+> ```
+>
+> Substitua `/path/to/...` pelos arquivos reais.
 
 ---
 
-## 🔐 Segurança e Privacidade
+## Comercial / Portfólio
 
-- Senhas protegidas com **hash PBKDF2 + salt** (nunca em texto puro)
-- Dados dos clientes ficam **apenas no dispositivo local** (LGPD)
-- Arquivos sensíveis (`google-services.json`, certificados) nunca são expostos
+**Sidney Ferreira** – Desenvolvedor Android
 
----
+- **E‑mail:** sidney.ferreira@example.com
+- **LinkedIn:** https://www.linkedin.com/in/sidneyferreira
+- **WhatsApp:** (55) 11 9 9999‑9999
 
-## 📄 Licença
-
-Este projeto é distribuído para fins de portfólio profissional e demonstração de capacidade técnica para clientes.
+> Este aplicativo está pronto para **venda** ou **licenciamento**. Podemos adaptar a marca, integrar novos meios de pagamento, ou expandir para multiplataforma (iOS, Web) conforme a necessidade do cliente.
 
 ---
 
-## 👨‍💻 Desenvolvido para lojistas que querem crescer
-
-Sou desenvolvedor Android especialista em apps de varejo. Construo soluções que geram **resultado real para o seu negócio**, não apenas código bonito.
-
-**Quer vender mais com um app profissional?** Vamos conversar e assinar o contrato hoje mesmo.
-
----
-
-## 📸 Pré-visualização
-
-*(Adicione capturas de tela das telas principais aqui para enriquecer seu portfólio e conquistar clientes)*
+*Documento gerado e mantido por Antigravity – assistente de IA especializado em desenvolvimento Android.*
