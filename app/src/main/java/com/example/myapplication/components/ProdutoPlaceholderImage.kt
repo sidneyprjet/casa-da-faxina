@@ -21,9 +21,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.R
 
-/**
- * Exibe a imagem de alta definição correspondente à categoria do produto a partir dos recursos drawable da Casa da Faxina.
- */
 @Composable
 fun ProdutoPlaceholderImage(
     modifier: Modifier = Modifier,
@@ -33,17 +30,26 @@ fun ProdutoPlaceholderImage(
     val cat = categoria.lowercase().trim()
 
     val drawableRes = when {
-        cat.contains("piso") || cat.contains("laminado") || cat.contains("porcelanato") ->
-            R.drawable.esse4nessemodeloultraluxuoso
+        cat.contains("laminado") ->
+            R.drawable.produto_laminado
 
-        cat.contains("tecido") || cat.contains("tapete") || cat.contains("estofado") ->
-            R.drawable.esse4nessemodeloultraluxuoso
+        cat.contains("porcelanato") ->
+            R.drawable.produto_porcelanato
 
-        cat.contains("acess") || cat.contains("mop") || cat.contains("microfibra") ->
+        cat.contains("piso") || cat.contains("cera") ->
+            R.drawable.cat_pisos
+
+        cat.contains("tapete") ->
+            R.drawable.produto_tapetes
+
+        cat.contains("tecido") || cat.contains("estofado") || cat.contains("mancha") ->
+            R.drawable.cat_tecidos
+
+        cat.contains("acess") || cat.contains("mop") || cat.contains("rodo") || cat.contains("microfibra") ->
             R.drawable.cat_acessorios
 
         else ->
-            R.drawable.esse4nessemodeloultraluxuoso
+            R.drawable.modelo_ultraluxuoso
     }
 
     Box(
