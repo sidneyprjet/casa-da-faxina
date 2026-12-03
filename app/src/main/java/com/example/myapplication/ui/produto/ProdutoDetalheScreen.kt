@@ -1,6 +1,10 @@
 package com.example.myapplication.ui.produto
 
+import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.fadeIn
@@ -18,6 +22,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -45,6 +51,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -52,6 +59,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -60,19 +69,24 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.BorderStroke
 import com.example.myapplication.R
 import com.example.myapplication.components.CasaDaFaxinaHeader
 import com.example.myapplication.components.CircularCartBadge
+import com.example.myapplication.components.ProdutoPlaceholderImage
 import com.example.myapplication.data.model.Produto
 import com.example.myapplication.ui.home.HomeBottomBar
 import com.example.myapplication.ui.home.HomeTab
 import com.example.myapplication.ui.theme.AmareloDestaque
 import com.example.myapplication.ui.theme.AzulEscuro
 import com.example.myapplication.ui.theme.AzulPrimario
+import com.example.myapplication.ui.theme.BordaAzulSuave
 import com.example.myapplication.ui.theme.BordaCinza
 import com.example.myapplication.ui.theme.FundoBranco
 import com.example.myapplication.ui.theme.FundoInput
 import com.example.myapplication.ui.theme.MyApplicationTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.example.myapplication.ui.theme.TextoEscuro
 import com.example.myapplication.ui.theme.TextoSecundario
 import com.example.myapplication.ui.theme.VermelhoFaixa
@@ -85,6 +99,7 @@ val produtoDetalheExemplo = Produto(
     categoria = "Pisos",
     imagemRes = R.drawable.produto_laminado,
     descricao = "Fórmula exclusiva desenvolvida para pisos laminados e vinílicos. Remove poeira, restaura o brilho natural e cria uma camada protetora contra umidade e arranhões, deixando um aroma suave e duradouro.",
+    emPromocao = true,
     fotosGaleria = listOf(
         R.drawable.produto_laminado,
         R.drawable.produto_detalhe_hero,
@@ -108,20 +123,24 @@ fun ProdutoDetalheScreen(
     var isFavorito by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
 
-    // Lista de fotos disponíveis para a cliente alternar
+    // Lista de fotos disponíveis para a cliente alternar (priorizando a imagem principal do produto)
     val galeriaFotos = remember(produto.id, produto.fotosGaleria, produto.imagemRes) {
-        (produto.fotosGaleria + produto.imagemRes)
+        (listOf(produto.imagemRes) + produto.fotosGaleria)
             .filter { it != 0 }
             .distinct()
-            .ifEmpty {
-                listOf(
-                    R.drawable.produto_detalhe_hero,
-                    R.drawable.banner_mascote_piso
-                )
-            }
     }
-    var fotoSelecionadaIndex by remember { mutableIntStateOf(0) }
+    var fotoSelecionadaIndex by remember(produto.id) { mutableIntStateOf(0) }
     val fotoAtual = galeriaFotos.getOrElse(fotoSelecionadaIndex) { produto.imagemRes }
+
+    val uriBitmap by produceState<ImageBitmap?>(initialValue = null, key1 = produto.imagemUri) {
+        value = produto.imagemUri?.let { uriString ->
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    loadDetailProductBitmap(context, Uri.parse(uriString))?.asImageBitmap()
+                }.getOrNull()
+            }
+        }
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -202,7 +221,8 @@ fun ProdutoDetalheScreen(
                         spotColor = AzulPrimario.copy(alpha = 0.15f)
                     ),
                 shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = FundoBranco)
+                colors = CardDefaults.cardColors(containerColor = FundoBranco),
+                border = BorderStroke(1.dp, BordaAzulSuave)
             ) {
                 Box(
                     modifier = Modifier
@@ -210,11 +230,57 @@ fun ProdutoDetalheScreen(
                         .padding(12.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    com.example.myapplication.components.ProdutoPlaceholderImage(
-                        categoria = produto.categoria,
-                        cornerRadius = 16.dp,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                    val drawableSelecionado = if (fotoAtual != 0) fotoAtual else produto.imagemRes
+                    val exibirUriNoSlotPrincipal =
+                        uriBitmap != null && (fotoSelecionadaIndex == 0 || drawableSelecionado == 0)
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .aspectRatio(1f, matchHeightConstraintsFirst = true)
+                            .clip(RoundedCornerShape(16.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        when {
+                            exibirUriNoSlotPrincipal -> Image(
+                                bitmap = uriBitmap!!,
+                                contentDescription = produto.nome,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Fit
+                            )
+                            drawableSelecionado != 0 -> Image(
+                                painter = painterResource(id = drawableSelecionado),
+                                contentDescription = produto.nome,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Fit
+                            )
+                            else -> ProdutoPlaceholderImage(
+                                categoria = produto.categoria,
+                                cornerRadius = 16.dp,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                    }
+
+                    // Selo / Tag de Oferta ou Destaque em AmareloDestaque
+                    if (produto.emPromocao || produto.maisVendido) {
+                        val tagText = if (produto.emPromocao) "OFERTA" else "DESTAQUE"
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopStart)
+                                .padding(8.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(AmareloDestaque)
+                                .padding(horizontal = 10.dp, vertical = 5.dp)
+                        ) {
+                            Text(
+                                text = tagText,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = AzulEscuro
+                            )
+                        }
+                    }
 
                     // Botões Flutuantes: Favorito e Compartilhar com Ripple e Sombra
                     Column(
@@ -230,6 +296,7 @@ fun ProdutoDetalheScreen(
                                 .shadow(3.dp, CircleShape)
                                 .clip(CircleShape)
                                 .background(Color.White)
+                                .border(1.dp, BordaAzulSuave.copy(alpha = 0.6f), CircleShape)
                                 .clickable(
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = ripple(bounded = true, color = VermelhoFaixa),
@@ -252,6 +319,7 @@ fun ProdutoDetalheScreen(
                                 .shadow(3.dp, CircleShape)
                                 .clip(CircleShape)
                                 .background(Color.White)
+                                .border(1.dp, BordaAzulSuave.copy(alpha = 0.6f), CircleShape)
                                 .clickable(
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = ripple(bounded = true, color = AzulPrimario),
@@ -298,10 +366,10 @@ fun ProdutoDetalheScreen(
                                 .size(58.dp)
                                 .shadow(if (isSelected) 3.dp else 1.dp, RoundedCornerShape(12.dp))
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(if (isSelected) Color(0xFFE8F0FE) else FundoBranco)
+                                .background(if (isSelected) Color(0xFFEAF2FB) else FundoBranco)
                                 .border(
                                     width = if (isSelected) 2.dp else 1.dp,
-                                    color = if (isSelected) AzulPrimario else BordaCinza.copy(alpha = 0.5f),
+                                    color = if (isSelected) AzulPrimario else BordaAzulSuave,
                                     shape = RoundedCornerShape(12.dp)
                                 )
                                 .clickable { fotoSelecionadaIndex = index },
@@ -312,7 +380,8 @@ fun ProdutoDetalheScreen(
                                 contentDescription = "Foto ${index + 1}",
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .padding(4.dp),
+                                    .padding(4.dp)
+                                    .clip(RoundedCornerShape(8.dp)),
                                 contentScale = ContentScale.Fit,
                                 alignment = Alignment.Center
                             )
@@ -327,10 +396,11 @@ fun ProdutoDetalheScreen(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .shadow(2.dp, RoundedCornerShape(18.dp)),
+                    .padding(horizontal = 16.dp),
                 shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = FundoBranco)
+                colors = CardDefaults.cardColors(containerColor = FundoBranco),
+                border = BorderStroke(1.dp, BordaAzulSuave),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(
                     modifier = Modifier
@@ -340,7 +410,8 @@ fun ProdutoDetalheScreen(
                     // Tag de Categoria com visual de pílula azul suave
                     Row(
                         modifier = Modifier
-                            .background(Color(0xFFE8F0FE), RoundedCornerShape(8.dp))
+                            .background(Color(0xFFEAF2FB), RoundedCornerShape(8.dp))
+                            .border(1.dp, BordaAzulSuave.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
                             .padding(horizontal = 10.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -397,8 +468,8 @@ fun ProdutoDetalheScreen(
                         // 2. Stepper Pílula com Micro-interações (Ripple e animação no número)
                         Row(
                             modifier = Modifier
-                                .background(Color(0xFFF1F5F9), RoundedCornerShape(20.dp))
-                                .border(1.dp, BordaCinza.copy(alpha = 0.5f), RoundedCornerShape(20.dp))
+                                .background(Color(0xFFEAF2FB), RoundedCornerShape(20.dp))
+                                .border(1.dp, BordaAzulSuave, RoundedCornerShape(20.dp))
                                 .padding(horizontal = 4.dp, vertical = 3.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -522,6 +593,18 @@ fun ProdutoDetalheScreen(
             Spacer(modifier = Modifier.height(30.dp))
         }
     }
+}
+
+private fun loadDetailProductBitmap(context: Context, uri: Uri): Bitmap? {
+    val resolver = context.contentResolver
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+
+    val sampleSize = maxOf(1, minOf(bounds.outWidth / 1024, bounds.outHeight / 1024))
+        .let { Integer.highestOneBit(it) }
+    val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+    return resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
 }
 
 @Preview(

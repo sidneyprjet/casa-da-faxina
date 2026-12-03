@@ -72,6 +72,7 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.BorderStroke
 import com.example.myapplication.R
 import com.example.myapplication.components.CircularCartBadge
 import com.example.myapplication.data.model.Produto
@@ -80,6 +81,7 @@ import com.example.myapplication.ui.home.ProdutoCard
 import com.example.myapplication.ui.theme.AmareloDestaque
 import com.example.myapplication.ui.theme.AzulEscuro
 import com.example.myapplication.ui.theme.AzulPrimario
+import com.example.myapplication.ui.theme.BordaAzulSuave
 import com.example.myapplication.ui.theme.BordaCinza
 import com.example.myapplication.ui.theme.FundoBranco
 import com.example.myapplication.ui.theme.FundoPrincipal
@@ -106,6 +108,7 @@ val todosProdutosCategorias = listOf(
         categoria = "Pisos",
         imagemRes = R.drawable.produto_porcelanato,
         descricao = "Limpeza com máxima proteção para pisos nobres e porcelanatos.",
+        emPromocao = true,
         fotosGaleria = listOf(R.drawable.produto_porcelanato, R.drawable.banner_mascote_piso, R.drawable.produto_laminado)
     ),
     Produto(
@@ -115,6 +118,7 @@ val todosProdutosCategorias = listOf(
         categoria = "Pisos",
         imagemRes = R.drawable.produto_laminado,
         descricao = "Brilho instantâneo e proteção contra umidade para pisos laminados.",
+        maisVendido = true,
         fotosGaleria = listOf(R.drawable.produto_laminado, R.drawable.produto_detalhe_hero, R.drawable.banner_mascote_piso)
     ),
     Produto(
@@ -124,6 +128,7 @@ val todosProdutosCategorias = listOf(
         categoria = "Tecidos",
         imagemRes = R.drawable.produto_tapetes,
         descricao = "Limpeza profunda e perfume duradouro para estofados e tapetes.",
+        emPromocao = true,
         fotosGaleria = listOf(R.drawable.produto_tapetes, R.drawable.banner_mascote_sala, R.drawable.banner_carrinho_revisar)
     ),
     Produto(
@@ -131,9 +136,9 @@ val todosProdutosCategorias = listOf(
         nome = "Pano de Microfibra Especial",
         preco = 14.99,
         categoria = "Acessórios",
-        imagemRes = R.drawable.cat_acessorios,
+        imagemRes = R.drawable.pano_microfibra,
         descricao = "Remoção de pó e secagem rápida sem soltar fiapos.",
-        fotosGaleria = listOf(R.drawable.cat_acessorios, R.drawable.produto_tapetes, R.drawable.banner_mascote_sala)
+        fotosGaleria = listOf(R.drawable.pano_microfibra)
     ),
     Produto(
         id = "5",
@@ -167,27 +172,27 @@ val todosProdutosCategorias = listOf(
         nome = "Removedor de Manchas para Tecidos",
         preco = 27.90,
         categoria = "Tecidos",
-        imagemRes = R.drawable.cat_tecidos,
+        imagemRes = R.drawable.removedor_manchas,
         descricao = "Ação rápida contra manchas difíceis em sofás, colchões e tapetes.",
-        fotosGaleria = listOf(R.drawable.cat_tecidos, R.drawable.produto_tapetes, R.drawable.banner_mascote_sala)
+        fotosGaleria = listOf(R.drawable.removedor_manchas)
     ),
     Produto(
         id = "9",
         nome = "Mop Giratório Pro com Balde",
         preco = 79.90,
         categoria = "Acessórios",
-        imagemRes = R.drawable.cat_acessorios,
+        imagemRes = R.drawable.mop_giratorio_pro,
         descricao = "Sistema de centrifugação 360° para limpeza rápida sem molhar as mãos.",
-        fotosGaleria = listOf(R.drawable.cat_acessorios, R.drawable.banner_mascote_piso)
+        fotosGaleria = listOf(R.drawable.mop_giratorio_pro)
     ),
     Produto(
         id = "10",
         nome = "Rodo Mágico com Esponja PVA",
         preco = 39.90,
         categoria = "Acessórios",
-        imagemRes = R.drawable.cat_acessorios,
+        imagemRes = R.drawable.rodo_magico_pva,
         descricao = "Alta absorção de líquidos e poeira com alavanca espremedora.",
-        fotosGaleria = listOf(R.drawable.cat_acessorios, R.drawable.banner_mascote_piso)
+        fotosGaleria = listOf(R.drawable.rodo_magico_pva)
     )
 )
 
@@ -262,11 +267,9 @@ fun CategoriasScreen(
 
     val bodyGradient = Brush.verticalGradient(
         colors = listOf(
-            FundoPrincipal,
-            FundoRosaMascote,
-            FundoRosaBochechaSuave,
-            FundoNevoaAzul,
-            FundoSoproVerde
+            Color(0xFFF8FAFC),
+            Color(0xFFF1F5F9),
+            Color.White
         )
     )
 
@@ -485,7 +488,7 @@ fun CategoriasScreen(
                     focusedContainerColor = FundoBranco,
                     unfocusedContainerColor = FundoBranco,
                     focusedBorderColor = AzulPrimario,
-                    unfocusedBorderColor = BordaCinza,
+                    unfocusedBorderColor = BordaAzulSuave,
                     focusedTextColor = TextoEscuro,
                     unfocusedTextColor = TextoEscuro
                 )
@@ -502,14 +505,31 @@ fun CategoriasScreen(
                 ) {
                     items(filtrosCategorias) { filtro ->
                         val isAtivo = filtro == filtroAtivo
+                        val isPromo = filtro == "Promoções"
+                        val containerBg = when {
+                            isAtivo && isPromo -> AmareloDestaque
+                            isAtivo -> AzulPrimario
+                            else -> FundoBranco
+                        }
+                        val borderColor = when {
+                            isAtivo && isPromo -> AmareloDestaque
+                            isAtivo -> AzulPrimario
+                            else -> BordaAzulSuave
+                        }
+                        val textColor = when {
+                            isAtivo && isPromo -> AzulEscuro
+                            isAtivo -> Color.White
+                            else -> TextoEscuro
+                        }
+
                         Box(
                             modifier = Modifier
                                 .shadow(if (isAtivo) 2.dp else 0.dp, RoundedCornerShape(20.dp))
                                 .clip(RoundedCornerShape(20.dp))
-                                .background(if (isAtivo) AzulPrimario else FundoBranco)
+                                .background(containerBg)
                                 .border(
                                     width = 1.dp,
-                                    color = if (isAtivo) AzulPrimario else Color(0xFFE2E8F0),
+                                    color = borderColor,
                                     shape = RoundedCornerShape(20.dp)
                                 )
                                 .clickable(
@@ -524,7 +544,7 @@ fun CategoriasScreen(
                                 text = filtro,
                                 fontSize = 13.sp,
                                 fontWeight = if (isAtivo) FontWeight.Bold else FontWeight.Medium,
-                                color = if (isAtivo) Color.White else TextoEscuro
+                                color = textColor
                             )
                         }
                     }
@@ -565,7 +585,9 @@ fun CategoriasScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp),
                     shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = FundoBranco)
+                    colors = CardDefaults.cardColors(containerColor = FundoBranco),
+                    border = BorderStroke(1.dp, BordaAzulSuave),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                 ) {
                     Column(
                         modifier = Modifier
@@ -628,10 +650,11 @@ fun CategoriasScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
-                    .shadow(3.dp, RoundedCornerShape(16.dp))
                     .clickable { WhatsAppHelper.abrirSuporte(context) },
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = FundoBranco)
+                colors = CardDefaults.cardColors(containerColor = FundoBranco),
+                border = BorderStroke(1.dp, BordaAzulSuave),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Row(
                     modifier = Modifier

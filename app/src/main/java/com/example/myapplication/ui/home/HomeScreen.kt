@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -86,6 +87,7 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.BorderStroke
 import com.example.myapplication.R
 import com.example.myapplication.components.CircularCartBadge
 import com.example.myapplication.VideoPlayer
@@ -93,6 +95,7 @@ import com.example.myapplication.data.model.Produto
 import com.example.myapplication.ui.theme.AmareloDestaque
 import com.example.myapplication.ui.theme.AzulEscuro
 import com.example.myapplication.ui.theme.AzulPrimario
+import com.example.myapplication.ui.theme.BordaAzulSuave
 import com.example.myapplication.ui.theme.BordaCinza
 import com.example.myapplication.ui.theme.BordaVerdeAgua
 import com.example.myapplication.ui.theme.AzulSafiraProfundo
@@ -130,6 +133,7 @@ val produtosExemplo = listOf(
         categoria = "Tecidos",
         imagemRes = R.drawable.produto_tapetes,
         descricao = "Limpeza profunda e perfume duradouro para estofados e tapetes.",
+        emPromocao = true,
         fotosGaleria = listOf(
             R.drawable.produto_tapetes,
             R.drawable.banner_mascote_sala,
@@ -143,6 +147,7 @@ val produtosExemplo = listOf(
         categoria = "Pisos",
         imagemRes = R.drawable.produto_laminado,
         descricao = "Brilho instantâneo e proteção contra umidade para pisos laminados.",
+        maisVendido = true,
         fotosGaleria = listOf(
             R.drawable.produto_laminado,
             R.drawable.produto_detalhe_hero,
@@ -167,12 +172,10 @@ val produtosExemplo = listOf(
         nome = "Pano de Microfibra Limpeza",
         preco = 14.99,
         categoria = "Acessórios",
-        imagemRes = R.drawable.cat_acessorios,
+        imagemRes = R.drawable.pano_microfibra,
         descricao = "Tecido eletrostático de alta retenção de poeira e secagem rápida.",
         fotosGaleria = listOf(
-            R.drawable.cat_acessorios,
-            R.drawable.produto_tapetes,
-            R.drawable.banner_mascote_sala
+            R.drawable.pano_microfibra
         )
     ),
     Produto(
@@ -219,12 +222,10 @@ val produtosExemplo = listOf(
         nome = "Removedor de Manchas para Tecidos",
         preco = 27.90,
         categoria = "Tecidos",
-        imagemRes = R.drawable.cat_tecidos,
+        imagemRes = R.drawable.removedor_manchas,
         descricao = "Ação rápida contra manchas difíceis em sofás, colchões e tapetes.",
         fotosGaleria = listOf(
-            R.drawable.cat_tecidos,
-            R.drawable.produto_tapetes,
-            R.drawable.banner_mascote_sala
+            R.drawable.removedor_manchas
         )
     ),
     Produto(
@@ -232,11 +233,10 @@ val produtosExemplo = listOf(
         nome = "Mop Giratório Pro com Balde",
         preco = 79.90,
         categoria = "Acessórios",
-        imagemRes = R.drawable.cat_acessorios,
+        imagemRes = R.drawable.mop_giratorio_pro,
         descricao = "Sistema de centrifugação 360° para limpeza rápida sem molhar as mãos.",
         fotosGaleria = listOf(
-            R.drawable.cat_acessorios,
-            R.drawable.banner_mascote_piso
+            R.drawable.mop_giratorio_pro
         )
     ),
     Produto(
@@ -244,11 +244,10 @@ val produtosExemplo = listOf(
         nome = "Rodo Mágico com Esponja PVA",
         preco = 39.90,
         categoria = "Acessórios",
-        imagemRes = R.drawable.cat_acessorios,
+        imagemRes = R.drawable.rodo_magico_pva,
         descricao = "Alta absorção de líquidos e poeira com alavanca espremedora.",
         fotosGaleria = listOf(
-            R.drawable.cat_acessorios,
-            R.drawable.banner_mascote_piso
+            R.drawable.rodo_magico_pva
         )
     )
 )
@@ -1056,69 +1055,84 @@ fun ProdutoCard(
     onClick: () -> Unit,
     onAdicionarClick: () -> Unit
 ) {
-    val colors = MaterialTheme.colorScheme
-    val productBorder = remember(colors.primary, colors.tertiary) {
-        Brush.linearGradient(
-            listOf(
-                colors.tertiary.copy(alpha = 0.34f),
-                colors.secondary.copy(alpha = 0.34f),
-                Color.White.copy(alpha = 0.88f),
-                colors.primary.copy(alpha = 0.38f),
-                OuroChampanhe.copy(alpha = 0.52f)
-            )
-        )
-    }
-
     Card(
         modifier = modifier.clickable(onClick = onClick),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = FundoBranco),
-        border = androidx.compose.foundation.BorderStroke(1.dp, productBorder),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = BorderStroke(1.dp, BordaAzulSuave),
         elevation = CardDefaults.cardElevation(
-            defaultElevation = 6.dp,
-            pressedElevation = 8.dp
+            defaultElevation = 2.dp,
+            pressedElevation = 6.dp
         )
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(128.dp)
-                    .padding(10.dp),
+                    .height(132.dp)
+                    .background(Color.White)
+                    .padding(8.dp),
                 contentAlignment = Alignment.Center
             ) {
-                ProdutoArtwork(
-                    produto = produto,
-                    modifier = Modifier.fillMaxSize()
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .aspectRatio(1f, matchHeightConstraintsFirst = true)
+                        .clip(RoundedCornerShape(12.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    ProdutoArtwork(
+                        produto = produto,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
+                // Selo / Tag de Oferta ou Destaque em AmareloDestaque (#F5B800)
+                if (produto.emPromocao || produto.maisVendido) {
+                    val tagText = if (produto.emPromocao) "OFERTA" else "DESTAQUE"
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(AmareloDestaque)
+                            .padding(horizontal = 7.dp, vertical = 3.dp)
+                    ) {
+                        Text(
+                            text = tagText,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = AzulEscuro
+                        )
+                    }
+                }
             }
 
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 12.dp)
+                    .padding(horizontal = 12.dp, vertical = 10.dp)
             ) {
                 Text(
                     text = "💬 Frete a combinar",
-                    fontSize = 10.5.sp,
+                    fontSize = 10.sp,
                     fontWeight = FontWeight.Medium,
-                    color = AzulPrimario.copy(alpha = 0.9f)
+                    color = AzulPrimario.copy(alpha = 0.85f)
                 )
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
                     text = produto.nome,
-                    fontSize = 14.sp,
+                    fontSize = 13.5.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = TextoEscuro,
                     minLines = 2,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    lineHeight = 19.sp
+                    lineHeight = 18.sp
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1127,15 +1141,14 @@ fun ProdutoCard(
                 ) {
                     Text(
                         text = "R$ ${"%.2f".format(produto.preco).replace('.', ',')}",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 15.5.sp,
+                        fontWeight = FontWeight.Bold,
                         color = AzulPrimario
                     )
 
                     Box(
                         modifier = Modifier
-                            .size(38.dp)
-                            .shadow(3.dp, CircleShape)
+                            .size(36.dp)
                             .clip(CircleShape)
                             .background(AzulPrimario)
                             .clickable(
@@ -1234,5 +1247,34 @@ fun HomeBottomBar(
 fun HomeScreenPreview() {
     MyApplicationTheme {
         HomeScreen(showVideo = false)
+    }
+}
+
+@Preview(
+    name = "Card de Produto Clean",
+    showBackground = true
+)
+@Composable
+fun ProdutoCardPreview() {
+    MyApplicationTheme {
+        Box(
+            modifier = Modifier
+                .background(Color(0xFFF5F7FA))
+                .padding(16.dp)
+                .width(180.dp)
+        ) {
+            ProdutoCard(
+                produto = Produto(
+                    id = "preview_1",
+                    nome = "Limpador para Tapetes e Estofados 500ml",
+                    preco = 29.99,
+                    categoria = "Tecidos",
+                    imagemRes = R.drawable.produto_tapetes,
+                    emPromocao = true
+                ),
+                onClick = {},
+                onAdicionarClick = {}
+            )
+        }
     }
 }
