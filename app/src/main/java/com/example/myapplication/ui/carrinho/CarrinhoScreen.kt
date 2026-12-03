@@ -84,6 +84,7 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.BorderStroke
 import com.example.myapplication.R
 import com.example.myapplication.components.CircularCartBadge
 import com.example.myapplication.data.model.Produto
@@ -94,6 +95,7 @@ import com.example.myapplication.ui.theme.AzulEscuro
 import com.example.myapplication.ui.theme.AzulSafiraProfundo
 import com.example.myapplication.ui.theme.AzulOceano
 import com.example.myapplication.ui.theme.AzulPrimario
+import com.example.myapplication.ui.theme.BordaAzulSuave
 import com.example.myapplication.ui.theme.BordaCinza
 import com.example.myapplication.ui.theme.FundoBranco
 import com.example.myapplication.ui.theme.FundoPrincipal
@@ -135,11 +137,8 @@ fun CarrinhoScreen(
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
     val bodyGradient = Brush.verticalGradient(
         colors = listOf(
-            FundoPrincipal,
-            FundoRosaMascote,
-            FundoRosaBochechaSuave,
-            FundoNevoaAzul,
-            FundoSoproVerde
+            Color(0xFFF8FAFC),
+            Color.White
         )
     )
 
@@ -162,7 +161,7 @@ fun CarrinhoScreen(
         modifier = modifier
             .fillMaxSize()
             .nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = Color.Transparent,
+        containerColor = Color(0xFFF8FAFC),
         topBar = {
             val headerShape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
             val headerGradient = Brush.verticalGradient(
@@ -291,74 +290,50 @@ fun CarrinhoScreen(
         ) {
             Spacer(modifier = Modifier.height(8.dp))
 
-            // ── BANNER DO MASCOTE com balão de fala saindo por cima ──────────
+            // ── BANNER CABEÇALHO DO CARRINHO ──────────
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
                 contentAlignment = Alignment.TopCenter
             ) {
-                // Card azul escuro com sombra colorida por baixo
                 Card(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .shadow(
-                            elevation = 12.dp,
-                            shape = RoundedCornerShape(24.dp),
-                            ambientColor = AzulPrimario.copy(alpha = 0.4f),
-                            spotColor = AzulPrimario.copy(alpha = 0.5f)
-                        )
-                        .border(
-                            width = 1.dp,
-                            color = AmareloDestaque.copy(alpha = 0.65f),
-                            shape = RoundedCornerShape(24.dp)
-                        ),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF0047BB))
+                        .fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = FundoBranco),
+                    border = BorderStroke(1.dp, BordaAzulSuave),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                 ) {
-                    Box(
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(76.dp)
+                            .padding(horizontal = 18.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        // Gradiente decorativo no fundo do banner
+                        Column {
+                            Text(
+                                text = "Tudo prontinho para revisar!",
+                                color = AzulEscuro,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "Combine frete e entrega via WhatsApp",
+                                color = TextoSecundario,
+                                fontSize = 12.sp
+                            )
+                        }
                         Box(
                             modifier = Modifier
-                                .fillMaxSize()
-                                .background(
-                                    Brush.radialGradient(
-                                        colors = listOf(
-                                            Color(0xFF1565C0),
-                                            Color(0xFF0038A8)
-                                        ),
-                                        radius = 600f
-                                    )
-                                )
-                        )
-
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(horizontal = 16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFFEAF2FB)),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Text(
-                                text = "Tudo prontinho",
-                                color = Color.White,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                lineHeight = 22.sp,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                            )
-                            Text(
-                                text = "para revisar!",
-                                color = AmareloDestaque,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                lineHeight = 22.sp,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                            )
+                            Text(text = "🛒", fontSize = 20.sp)
                         }
                     }
                 }
@@ -426,15 +401,11 @@ fun CarrinhoScreen(
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .shadow(
-                            elevation = 6.dp,
-                            shape = RoundedCornerShape(20.dp),
-                            ambientColor = AzulPrimario.copy(alpha = 0.15f),
-                            spotColor = AzulPrimario.copy(alpha = 0.2f)
-                        ),
+                        .padding(horizontal = 16.dp),
                     shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = FundoBranco)
+                    colors = CardDefaults.cardColors(containerColor = FundoBranco),
+                    border = BorderStroke(1.dp, BordaAzulSuave),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                 ) {
                     Column(
                         modifier = Modifier
@@ -508,7 +479,8 @@ fun CarrinhoScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Color(0xFFF0F7FF), RoundedCornerShape(12.dp))
+                                .background(Color(0xFFEAF2FB), RoundedCornerShape(12.dp))
+                                .border(1.dp, BordaAzulSuave.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
                                 .padding(horizontal = 14.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
@@ -702,15 +674,11 @@ fun ItemCarrinhoCard(
 ) {
     Card(
         modifier = Modifier
-            .fillMaxWidth()
-            .shadow(
-                elevation = 6.dp,
-                shape = RoundedCornerShape(20.dp),
-                ambientColor = Color(0x14000000),
-                spotColor = AzulPrimario.copy(alpha = 0.1f)
-            ),
+            .fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = FundoBranco)
+        colors = CardDefaults.cardColors(containerColor = FundoBranco),
+        border = BorderStroke(1.dp, BordaAzulSuave),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Row(
             modifier = Modifier
@@ -803,9 +771,9 @@ fun ItemCarrinhoCard(
                     Box(
                         modifier = Modifier
                             .size(34.dp)
-                            .shadow(3.dp, CircleShape)
+                            .shadow(2.dp, CircleShape)
                             .clip(CircleShape)
-                            .background(Color(0xFF0047BB))
+                            .background(AzulPrimario)
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = ripple(bounded = true, color = Color.White),
