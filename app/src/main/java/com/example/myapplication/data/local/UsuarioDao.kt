@@ -12,4 +12,10 @@ interface UsuarioDao {
 
     @Query("SELECT * FROM usuarios_room WHERE telefone = :telefone LIMIT 1")
     suspend fun getUsuarioByTelefone(telefone: String): UsuarioEntity?
+
+    @Query("DELETE FROM usuarios_room WHERE telefone = :telefone")
+    suspend fun deleteByTelefone(telefone: String)
+
+    @Query("DELETE FROM usuarios_room")
+    suspend fun deleteAll()
 }

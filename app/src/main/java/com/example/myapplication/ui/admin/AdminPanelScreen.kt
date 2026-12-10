@@ -45,15 +45,20 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.text.style.TextOverflow
 import com.example.myapplication.data.model.Produto
 import com.example.myapplication.ui.home.produtosExemplo
+import com.example.myapplication.ui.theme.AmareloDestaque
+import com.example.myapplication.ui.theme.AzulPrimario
+import com.example.myapplication.ui.theme.BordaAzulSuave
 import com.example.myapplication.ui.theme.MyApplicationTheme
 import java.text.NumberFormat
 import java.util.Locale
 
-private val AzulPainel = Color(0xFF0047BB)
-private val AmareloPainel = Color(0xFFFFD500)
-private val FundoPainel = Color(0xFFF3F4F6)
+private val AzulPainel = AzulPrimario
+private val AmareloPainel = AmareloDestaque
+private val FundoPainel = Color(0xFFF8FAFC)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -153,8 +158,9 @@ fun AdminPanelScreen(
                 items(products, key = { it.id }) { product ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(containerColor = Color.White),
+                        border = BorderStroke(1.dp, BordaAzulSuave),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {
                         Row(
@@ -169,7 +175,9 @@ fun AdminPanelScreen(
                                 modifier = Modifier.weight(1f),
                                 color = Color(0xFF25232A),
                                 fontWeight = FontWeight.Medium,
-                                fontSize = 16.sp
+                                fontSize = 16.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 text = if (product.precoSobConsulta) {

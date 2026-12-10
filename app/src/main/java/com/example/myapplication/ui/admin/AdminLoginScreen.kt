@@ -37,11 +37,23 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import com.example.myapplication.ui.theme.AmareloDestaque
+import com.example.myapplication.ui.theme.AzulEscuro
+import com.example.myapplication.ui.theme.AzulPrimario
+import com.example.myapplication.ui.theme.BordaAzulSuave
+import com.example.myapplication.ui.theme.FundoBranco
+import com.example.myapplication.ui.theme.FundoInput
 import com.example.myapplication.ui.theme.MyApplicationTheme
+import com.example.myapplication.ui.theme.TextoEscuro
+import com.example.myapplication.ui.theme.TextoSecundario
 
-private val AzulAdmin = Color(0xFF0047BB)
-private val AmareloAdmin = Color(0xFFFFD500)
-private val FundoAdmin = Color(0xFFF3F4F6)
+private val AzulAdmin = AzulPrimario
+private val AmareloAdmin = AmareloDestaque
+private val FundoAdmin = Color(0xFFF8FAFC)
 
 @Composable
 fun AdminLoginScreen(

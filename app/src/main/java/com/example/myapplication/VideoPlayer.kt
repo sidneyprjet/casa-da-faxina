@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -53,7 +54,6 @@ fun VideoPlayer(
     isLooping: Boolean = true,
     isMuted: Boolean = false
 ) {
-    val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
     val videoShape = RoundedCornerShape(24.dp)
     val videoBorder = remember(colors.primary, colors.tertiary) {
@@ -66,6 +66,32 @@ fun VideoPlayer(
             )
         )
     }
+
+    if (LocalInspectionMode.current) {
+        Box(
+            modifier = modifier
+                .shadow(
+                    elevation = 6.dp,
+                    shape = videoShape,
+                    ambientColor = Color(0x22000000),
+                    spotColor = colors.primary.copy(alpha = 0.20f)
+                )
+                .clip(videoShape)
+                .background(Color.White)
+                .border(width = 1.dp, brush = videoBorder, shape = videoShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = painterResource(id = R.drawable.ic_play),
+                contentDescription = "Vídeo em reprodução (Preview)",
+                tint = colors.primary,
+                modifier = Modifier.size(48.dp)
+            )
+        }
+        return
+    }
+
+    val context = LocalContext.current
     var isPlaying by remember { mutableStateOf(true) }
 
     if (videoResId != null) {

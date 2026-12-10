@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa Visual & Arquitetura — Casa da Faxina</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --green-bg: #dcfce7;
+      --green-tx: #166534;
+      --amber-bg: #fef3c7;
+      --amber-tx: #92400e;
+      --blue: #1452B8;
+      --yellow: #F5B800;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
+    header { max-width: 1200px; margin: 0 auto 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+    h1 { margin: 0; font-size: 1.5rem; color: var(--blue); }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .stats { display: flex; gap: 12px; }
+    .pill { background: var(--card); border: 1px solid var(--border); padding: 8px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+    .board { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .lane { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); }
+    .lane-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--bg); }
+    .lane-title { font-weight: 700; font-size: 1.05rem; color: var(--blue); }
+    .screen-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; transition: transform 0.15s, border-color 0.15s; cursor: pointer; }
+    .screen-card:hover { transform: translateY(-2px); border-color: var(--blue); }
+    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .file-name { font-weight: 600; font-size: 0.95rem; }
+    .badge { font-size: 0.75rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    .done { background: var(--green-bg); color: var(--green-tx); }
+    .todo { background: var(--amber-bg); color: var(--amber-tx); }
+    .meta { font-size: 0.8rem; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; }
+    .drawer { max-width: 1200px; margin: 20px auto 0; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    textarea { width: 100%; height: 95px; margin-top: 8px; border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-family: Consolas, monospace; font-size: 0.85rem; background: #f1f5f9; }
+    button { background: var(--blue); color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    button:hover { opacity: 0.92; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>🧼 Casa da Faxina — Mapa Visual das Telas</h1>
+      <div class="sub">Commit recente: <strong>5617509</strong> (Estilo clean em CarrinhoScreen) • Clique em qualquer tela para copiar o prompt</div>
+    </div>
+    <div class="stats">
+      <div class="pill">✅ Concluídas: 5 / 11 (45%)</div>
+      <div class="pill">⏳ Pendentes: 6 telas</div>
+    </div>
+  </header>
+
+  <main class="board" id="board"></main>
+
+  <section class="drawer">
+    <strong id="promptTitle">💡 Clique em uma tela acima para gerar o prompt pronto para o agente:</strong>
+    <textarea id="promptBox" aria-label="Prompt do Agente" readonly>Selecione qualquer card acima para copiar o comando de padronização ou revisão no estilo clean.</textarea>
+    <button onclick="copiarPrompt()">Copiar Prompt</button>
+  </section>
+
+  <script>
+    const raias = [
+      {
+        titulo: "1. Entrada & Conta",
+        telas: [
+          { nome: "SplashScreen.kt", linhas: 182, status: "done", nota: "Abertura e roteamento inicial" },
+          { nome: "CadastroScreen.kt", linhas: 571, status: "todo", nota: "Cadastro de novo cliente" },
+          { nome: "PerfilScreen.kt", linhas: 944, status: "todo", nota: "Próxima sugerida — dados e pedidos do cliente" }
+        ]
+      },
+      {
+        titulo: "2. Fluxo do Cliente (Loja)",
+        telas: [
+          { nome: "HomeScreen.kt", linhas: 1281, status: "done", nota: "Vitrine principal no estilo clean" },
+          { nome: "CategoriasScreen.kt", linhas: 793, status: "done", nota: "Navegação por categorias clean" },
+          { nome: "ProdutoDetalheScreen.kt", linhas: 622, status: "done", nota: "Detalhes do item clean" },
+          { nome: "CarrinhoScreen.kt", linhas: 917, status: "done", nota: "Commit 5617509 registrado" }
+        ]
+      },
+      {
+        titulo: "3. Painel Administrativo",
+        telas: [
+          { nome: "AdminLoginScreen.kt", linhas: 285, status: "todo", nota: "Autenticação restrita" },
+          { nome: "AdminPanelScreen.kt", linhas: 347, status: "todo", nota: "Hub de gestão da loja" },
+          { nome: "AddProductScreen.kt", linhas: 485, status: "todo", nota: "Cadastro de produtos" },
+          { nome: "AdminMetricsScreen.kt", linhas: 463, status: "todo", nota: "Indicadores e métricas" }
+        ]
+      }
+    ];
+
+    const board = document.getElementById("board");
+    raias.forEach(raia => {
+      const col = document.createElement("div");
+      col.className = "lane";
+      col.innerHTML = `<div class="lane-header"><span class="lane-title">${raia.titulo}</span><span>${raia.telas.length} telas</span></div>`;
+      raia.telas.forEach(t => {
+        const card = document.createElement("div");
+        card.className = "screen-card";
+        card.innerHTML = `
+          <div class="top-row">
+            <span class="file-name">${t.nome}</span>
+            <span class="badge ${t.status}">${t.status === "done" ? "Clean OK" : "Pendente"}</span>
+          </div>
+          <div class="meta"><span>${t.nota}</span><span>${t.linhas} linhas</span></div>
+        `;
+        card.onclick = () => {
+          document.getElementById("promptTitle").innerText = "Prompt pronto para " + t.nome + ":";
+          document.getElementById("promptBox").value = t.status === "done"
+            ? `A tela ${t.nome} já está padronizada no estilo clean. Faça apenas uma verificação rápida de imports não utilizados ou warnings sem alterar o layout.`
+            : `Meu querido parceiro, vamos aplicar agora o mesmo padrão visual clean (cores suaves, espaçamento limpo, tipografia consistente e componentes alinhados com HomeScreen e CarrinhoScreen) na tela ${t.nome}, mantendo toda a lógica atual intacta?`;
+        };
+        col.appendChild(card);
+      });
+      board.appendChild(col);
+    });
+
+    function copiarPrompt() {
+      const box = document.getElementById("promptBox");
+      box.select();
+      navigator.clipboard.writeText(box.value);
+    }
+  </script>
+</body>
+</html>

@@ -32,12 +32,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
+import androidx.compose.foundation.BorderStroke
+import com.example.myapplication.ui.theme.AmareloDestaque
+import com.example.myapplication.ui.theme.AzulPrimario
+import com.example.myapplication.ui.theme.BordaAzulSuave
 import com.example.myapplication.ui.theme.MyApplicationTheme
 import java.util.concurrent.TimeUnit
 
-private val AzulMetricas = Color(0xFF0047BB)
-private val AmareloMetricas = Color(0xFFFFD500)
-private val FundoMetricas = Color(0xFFF3F4F6)
+private val AzulMetricas = AzulPrimario
+private val AmareloMetricas = AmareloDestaque
+private val FundoMetricas = Color(0xFFF8FAFC)
 
 /**
  * Snapshot de audiência isolado da UI para conectar futuramente a Analytics/backend.
@@ -182,6 +186,7 @@ fun AdminMetricsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(18.dp),
                     colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = BorderStroke(1.dp, BordaAzulSuave),
                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                 ) {
                     Column(
@@ -220,6 +225,7 @@ fun AdminMetricsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(18.dp),
                     colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = BorderStroke(1.dp, BordaAzulSuave),
                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                 ) {
                     Column(

@@ -12,8 +12,8 @@ import java.nio.charset.StandardCharsets
 
 object WhatsAppHelper {
 
-    // Número do WhatsApp da loja (configure antes de publicar)
-    var numeroSarinhaWhatsApp: String = "5500000000000"
+    // Número do WhatsApp oficial da Casa da Faxina
+    var numeroSarinhaWhatsApp: String = "5519992746707"
 
     fun definirNumeroSarinha(numero: String) {
         val apenasDigitos = numero.filter { it.isDigit() }
@@ -48,8 +48,8 @@ object WhatsAppHelper {
         } catch (_: Exception) {}
 
         val sb = StringBuilder()
-        sb.append("✨ *OLÁ, SARINHA! NOVO PEDIDO - CASA DA FAXINA* ✨\n")
-        sb.append("🙌 _(Mais uma bênção chegando, Sarinha!)_\n\n")
+        sb.append("✨ *OLÁ! NOVO PEDIDO - CASA DA FAXINA* ✨\n")
+        sb.append("🙌 _(Mais um pedido abençoado na Casa da Faxina!)_\n\n")
         sb.append("👤 *Cliente:* $nomeCliente\n")
         sb.append("📱 *Contato:* $telefoneCliente\n\n")
         sb.append("📦 *ITENS ESCOLHIDOS:*\n")
@@ -72,7 +72,7 @@ object WhatsAppHelper {
     fun abrirSuporte(
         context: Context,
         numeroDestino: String = numeroSarinhaWhatsApp,
-        mensagemInicial: String = "Olá, Sarinha! Tudo bem? Estou no aplicativo da Casa da Faxina e gostaria de tirar uma dúvida sobre os produtos."
+        mensagemInicial: String = "Olá, Equipe Casa da Faxina! Tudo bem? Estou no aplicativo e gostaria de tirar uma dúvida sobre os produtos."
     ) {
         abrirWhatsApp(context, numeroDestino, mensagemInicial)
     }

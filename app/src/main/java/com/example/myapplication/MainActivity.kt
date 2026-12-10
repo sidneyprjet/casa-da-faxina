@@ -366,6 +366,14 @@ class MainActivity : ComponentActivity() {
                                         currentScreen = AppDestination.CADASTRO
                                     },
                                     onExcluirDadosLgpd = {
+                                        val telefonePraExcluir = usuarioAtivo?.telefone.orEmpty()
+                                        lifecycleScope.launch(Dispatchers.IO) {
+                                            if (telefonePraExcluir.isNotBlank()) {
+                                                appDatabase.usuarioDao().deleteByTelefone(telefonePraExcluir)
+                                            } else {
+                                                appDatabase.usuarioDao().deleteAll()
+                                            }
+                                        }
                                         DatabaseHelper(this@MainActivity).limparTodosDados()
                                         sessionManager.limparSessao()
                                         sessionManager.limparContaCliente()

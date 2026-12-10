@@ -102,97 +102,150 @@ import com.example.myapplication.util.WhatsAppHelper
 
 val todosProdutosCategorias = listOf(
     Produto(
-        id = "3",
-        nome = "Limpador Porcelanato",
-        preco = 34.99,
-        categoria = "Pisos",
-        imagemRes = R.drawable.produto_porcelanato,
-        descricao = "Limpeza com máxima proteção para pisos nobres e porcelanatos.",
+        id = "1",
+        nome = "Desengraxante 2 Litros",
+        preco = 29.99,
+        categoria = "Limpadores",
+        imagemRes = 0,
+        descricao = "Ação profunda na remoção de óleos, graxas e sujeiras pesadas.",
         emPromocao = true,
-        fotosGaleria = listOf(R.drawable.produto_porcelanato, R.drawable.banner_mascote_piso, R.drawable.produto_laminado)
+        fotosGaleria = emptyList()
     ),
     Produto(
         id = "2",
-        nome = "Limpador para Laminado",
-        preco = 29.99,
-        categoria = "Pisos",
-        imagemRes = R.drawable.produto_laminado,
-        descricao = "Brilho instantâneo e proteção contra umidade para pisos laminados.",
+        nome = "Sabão de Querosene",
+        preco = 39.99,
+        categoria = "Limpadores",
+        imagemRes = 0,
+        descricao = "Limpeza pesada e brilho com o poder do querosene tradicional.",
         maisVendido = true,
-        fotosGaleria = listOf(R.drawable.produto_laminado, R.drawable.produto_detalhe_hero, R.drawable.banner_mascote_piso)
+        fotosGaleria = emptyList()
     ),
     Produto(
-        id = "1",
-        nome = "Limpador para Tapetes e Estofados",
-        preco = 29.99,
-        categoria = "Tecidos",
-        imagemRes = R.drawable.produto_tapetes,
-        descricao = "Limpeza profunda e perfume duradouro para estofados e tapetes.",
-        emPromocao = true,
-        fotosGaleria = listOf(R.drawable.produto_tapetes, R.drawable.banner_mascote_sala, R.drawable.banner_carrinho_revisar)
+        id = "3",
+        nome = "Remove Ultra 1 Litro",
+        preco = 48.99,
+        categoria = "Limpadores",
+        imagemRes = 0,
+        descricao = "Removedor concentrado para ceras antigas e incrustações difíceis.",
+        fotosGaleria = emptyList()
     ),
     Produto(
         id = "4",
-        nome = "Pano de Microfibra Especial",
-        preco = 14.99,
-        categoria = "Acessórios",
-        imagemRes = R.drawable.pano_microfibra,
-        descricao = "Remoção de pó e secagem rápida sem soltar fiapos.",
-        fotosGaleria = listOf(R.drawable.pano_microfibra)
+        nome = "Rejunte 500ml",
+        preco = 32.90,
+        categoria = "Limpadores",
+        imagemRes = 0,
+        descricao = "Limpador especializado para clarear e renovar rejuntes encardidos.",
+        fotosGaleria = emptyList()
     ),
     Produto(
         id = "5",
-        nome = "Desengraxante Concentrado 1L",
-        preco = 32.90,
-        categoria = "Pisos",
-        imagemRes = R.drawable.produto_porcelanato,
-        descricao = "Remove óleos, graxas e sujeiras pesadas sem agredir o piso.",
-        fotosGaleria = listOf(R.drawable.produto_porcelanato, R.drawable.produto_detalhe_hero, R.drawable.banner_mascote_piso)
+        nome = "Lavador com Cera 2 Litros",
+        preco = 54.99,
+        categoria = "Limpadores",
+        imagemRes = 0,
+        descricao = "Lava, limpa e deixa uma película protetora de brilho no piso.",
+        fotosGaleria = emptyList()
     ),
     Produto(
         id = "6",
-        nome = "Cera Auto Brilho Acrílica 1L",
-        preco = 38.50,
-        categoria = "Pisos",
-        imagemRes = R.drawable.produto_laminado,
-        descricao = "Brilho espelhado e camada protetora antiderrapante de alta durabilidade.",
-        fotosGaleria = listOf(R.drawable.produto_laminado, R.drawable.cat_pisos, R.drawable.produto_detalhe_hero)
+        nome = "Spray de Querosene",
+        preco = 27.99,
+        categoria = "Limpadores",
+        imagemRes = 0,
+        descricao = "Aplicação prática em spray para desengraxar superfícies diversas.",
+        fotosGaleria = emptyList()
     ),
     Produto(
         id = "7",
-        nome = "Aromatizador de Ambientes 500ml",
-        preco = 24.90,
-        categoria = "Tecidos",
-        imagemRes = R.drawable.produto_tapetes,
-        descricao = "Fragrância suave e refrescante para salas, quartos e tecidos.",
-        fotosGaleria = listOf(R.drawable.produto_tapetes, R.drawable.cat_tecidos, R.drawable.banner_mascote_sala)
+        nome = "Thunder Cerâmica 1 Litro",
+        preco = 39.99,
+        categoria = "Limpadores",
+        imagemRes = 0,
+        descricao = "Limpador desincrustante de alta performance para cerâmicas.",
+        fotosGaleria = emptyList()
     ),
     Produto(
         id = "8",
-        nome = "Removedor de Manchas para Tecidos",
-        preco = 27.90,
-        categoria = "Tecidos",
-        imagemRes = R.drawable.removedor_manchas,
-        descricao = "Ação rápida contra manchas difíceis em sofás, colchões e tapetes.",
-        fotosGaleria = listOf(R.drawable.removedor_manchas)
+        nome = "Peroxilim 1 Litro",
+        preco = 39.99,
+        categoria = "Limpadores",
+        imagemRes = 0,
+        descricao = "Limpador multiuso à base de peróxido de hidrogênio ativo.",
+        fotosGaleria = emptyList()
     ),
     Produto(
         id = "9",
-        nome = "Mop Giratório Pro com Balde",
-        preco = 79.90,
-        categoria = "Acessórios",
-        imagemRes = R.drawable.mop_giratorio_pro,
-        descricao = "Sistema de centrifugação 360° para limpeza rápida sem molhar as mãos.",
-        fotosGaleria = listOf(R.drawable.mop_giratorio_pro)
+        nome = "MDF Power",
+        preco = 28.99,
+        categoria = "Limpadores",
+        imagemRes = 0,
+        descricao = "Limpeza segura sem danificar ou estufar móveis de MDF e laminados.",
+        fotosGaleria = emptyList()
     ),
     Produto(
         id = "10",
-        nome = "Rodo Mágico com Esponja PVA",
-        preco = 39.90,
-        categoria = "Acessórios",
-        imagemRes = R.drawable.rodo_magico_pva,
-        descricao = "Alta absorção de líquidos e poeira com alavanca espremedora.",
-        fotosGaleria = listOf(R.drawable.rodo_magico_pva)
+        nome = "Porcelanex",
+        preco = 42.90,
+        categoria = "Limpadores",
+        imagemRes = 0,
+        descricao = "Detergente neutro especial para brilho espelhado em porcelanatos.",
+        fotosGaleria = emptyList()
+    ),
+    Produto(
+        id = "11",
+        nome = "Super Fortão Desincrustante 2L",
+        preco = 42.90,
+        categoria = "Limpadores",
+        imagemRes = 0,
+        descricao = "Desincrustante ácido de ação rápida para pós-obra e sujeira pesada.",
+        fotosGaleria = emptyList()
+    ),
+    Produto(
+        id = "12",
+        nome = "Super Fortão Desincrustante 5L",
+        preco = 79.99,
+        categoria = "Limpadores",
+        imagemRes = 0,
+        descricao = "Versão econômica de 5 Litros para grandes áreas e pós-obra.",
+        fotosGaleria = emptyList()
+    ),
+    Produto(
+        id = "13",
+        nome = "Flash Flotador Duratto",
+        preco = 25.99,
+        categoria = "Limpadores",
+        imagemRes = 0,
+        descricao = "Flotador instantâneo que arrasta a sujeira sem necessidade de enxágue.",
+        fotosGaleria = emptyList()
+    ),
+    Produto(
+        id = "14",
+        nome = "Clean By Peroxy 2 Litros",
+        preco = 64.99,
+        categoria = "Limpadores",
+        imagemRes = 0,
+        descricao = "Limpador e desinfetante profissional com poder oxidante do peróxido.",
+        fotosGaleria = emptyList()
+    ),
+    Produto(
+        id = "15",
+        nome = "Floor Cleaner - Limpa Pisos 500ml",
+        preco = 29.99,
+        categoria = "Limpadores",
+        imagemRes = 0,
+        descricao = "Limpeza diária prática e cheirosa para todos os tipos de pisos.",
+        fotosGaleria = emptyList()
+    ),
+    Produto(
+        id = "16",
+        nome = "Limpa Box",
+        preco = 29.99,
+        categoria = "Limpadores",
+        imagemRes = 0,
+        descricao = "Remove gordura, manchas de água e calcário de vidros e boxes de banheiro.",
+        fotosGaleria = emptyList()
     )
 )
 
@@ -680,7 +733,7 @@ fun CategoriasScreen(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Dúvidas? Fale com a Sarinha!",
+                            text = "Dúvidas? Fale com a Casa da Faxina!",
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = TextoEscuro

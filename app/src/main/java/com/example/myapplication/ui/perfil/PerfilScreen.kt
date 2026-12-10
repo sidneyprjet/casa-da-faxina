@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.rememberScrollState
@@ -28,7 +27,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -46,6 +44,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -65,8 +64,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.BorderStroke
 import com.example.myapplication.R
-import com.example.myapplication.components.CasaDaFaxinaHeader
 import com.example.myapplication.components.CircularCartBadge
 import com.example.myapplication.data.model.Usuario
 import com.example.myapplication.ui.home.HomeBottomBar
@@ -76,12 +75,8 @@ import com.example.myapplication.ui.theme.AzulEscuro
 import com.example.myapplication.ui.theme.AzulSafiraProfundo
 import com.example.myapplication.ui.theme.AzulOceano
 import com.example.myapplication.ui.theme.AzulPrimario
+import com.example.myapplication.ui.theme.BordaAzulSuave
 import com.example.myapplication.ui.theme.FundoBranco
-import com.example.myapplication.ui.theme.FundoPrincipal
-import com.example.myapplication.ui.theme.FundoRosaMascote
-import com.example.myapplication.ui.theme.FundoRosaBochechaSuave
-import com.example.myapplication.ui.theme.FundoNevoaAzul
-import com.example.myapplication.ui.theme.FundoSoproVerde
 import com.example.myapplication.ui.theme.OuroChampanhe
 import com.example.myapplication.ui.theme.FundoInput
 import com.example.myapplication.ui.theme.MyApplicationTheme
@@ -100,29 +95,26 @@ fun PerfilScreen(
     onSairDaConta: () -> Unit = {},
     onSalvarDadosUsuario: (String, String) -> Unit = { _, _ -> },
     onExcluirDadosLgpd: () -> Unit = {},
-    onAdminAccess: () -> Unit = {}
+    onAdminAccess: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scrollState = rememberScrollState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
     val bodyGradient = Brush.verticalGradient(
         colors = listOf(
-            FundoPrincipal,
-            FundoRosaMascote,
-            FundoRosaBochechaSuave,
-            FundoNevoaAzul,
-            FundoSoproVerde
-        )
+            Color(0xFFF8FAFC),
+            Color.White,
+        ),
     )
-    var logoTapCount by remember { mutableStateOf(0) }
+    var logoTapCount by remember { mutableIntStateOf(0) }
 
     var nomeAtual by remember { mutableStateOf(usuario?.nome ?: "Nome da Loja") }
     var telefoneAtual by remember { mutableStateOf(usuario?.telefone ?: "(00) 0000-0000") }
 
-    var mostrarModalTrocaFoto by remember { mutableStateOf(false) }
-    var mostrarModalEditarPerfil by remember { mutableStateOf(false) }
-    var mostrarModalLgpd by remember { mutableStateOf(false) }
-    var mostrarConfirmacaoExclusaoLgpd by remember { mutableStateOf(false) }
+    var mostrarModalTrocaFoto by remember { mutableStateOf(value = false) }
+    var mostrarModalEditarPerfil by remember { mutableStateOf(value = false) }
+    var mostrarModalLgpd by remember { mutableStateOf(value = false) }
+    var mostrarConfirmacaoExclusaoLgpd by remember { mutableStateOf(value = false) }
 
     var avatarCustomBitmap by remember { mutableStateOf<ImageBitmap?>(null) }
     var avatarDrawableRes by remember { mutableStateOf<Int?>(null) }
@@ -131,7 +123,7 @@ fun PerfilScreen(
 
     // Seletor de Foto da Galeria Nativa com Tratamento Seguro
     val galleryLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
+        contract = ActivityResultContracts.GetContent(),
     ) { uri: Uri? ->
         if (uri != null) {
             try {
@@ -153,11 +145,14 @@ fun PerfilScreen(
         modifier = modifier
             .fillMaxSize()
             .nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = Color.Transparent,
+        containerColor = Color(0xFFF8FAFC),
         topBar = {
             val headerShape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
             val headerGradient = Brush.verticalGradient(
-                colors = listOf(AzulSafiraProfundo, AzulOceano)
+                colors = listOf(
+                    AzulSafiraProfundo,
+                    AzulOceano,
+                ),
             )
 
             CenterAlignedTopAppBar(
@@ -168,12 +163,12 @@ fun PerfilScreen(
                     .background(headerGradient)
                     .drawBehind {
                         val lineHeight = 1.5.dp.toPx()
-                        val lineY = size.height - lineHeight / 2f
+                        val lineY = size.height - (lineHeight / 2f)
                         drawLine(
                             color = OuroChampanhe,
                             start = androidx.compose.ui.geometry.Offset(0f, lineY),
                             end = androidx.compose.ui.geometry.Offset(size.width, lineY),
-                            strokeWidth = lineHeight
+                            strokeWidth = lineHeight,
                         )
                     },
                 scrollBehavior = scrollBehavior,
@@ -182,7 +177,7 @@ fun PerfilScreen(
                     scrolledContainerColor = Color.Transparent,
                     titleContentColor = Color.White,
                     navigationIconContentColor = Color.White,
-                    actionIconContentColor = Color.White
+                    actionIconContentColor = Color.White,
                 ),
                 title = {
                     Column(
@@ -194,21 +189,21 @@ fun PerfilScreen(
                             }
                         },
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
+                        verticalArrangement = Arrangement.Center,
                     ) {
                         Text(
                             text = "CASA DA FAXINA",
                             color = Color.White,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.8.sp
+                            letterSpacing = 0.8.sp,
                         )
                         Text(
                             text = "MEU PERFIL",
                             color = OuroChampanhe,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold,
-                            letterSpacing = 1.sp
+                            letterSpacing = 1.sp,
                         )
                     }
                 },
@@ -219,13 +214,13 @@ fun PerfilScreen(
                             .padding(start = 4.dp)
                             .size(40.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.15f))
+                            .background(Color.White.copy(alpha = 0.15f)),
                     ) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_arrow_back),
                             contentDescription = "Voltar",
                             tint = Color.White,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(24.dp),
                         )
                     }
                 },
@@ -236,46 +231,46 @@ fun PerfilScreen(
                             .size(40.dp)
                             .clip(CircleShape)
                             .background(Color.White.copy(alpha = 0.15f)),
-                        contentAlignment = Alignment.Center
+                        contentAlignment = Alignment.Center,
                     ) {
                         IconButton(
                             onClick = { onNavigateTab(HomeTab.CARRINHO) },
-                            modifier = Modifier.size(40.dp)
+                            modifier = Modifier.size(40.dp),
                         ) {
                             BadgedBox(
                                 badge = {
                                     CircularCartBadge(
                                         count = cartItemCount,
-                                        modifier = Modifier.offset(x = 6.dp, y = (-2).dp)
+                                        modifier = Modifier.offset(x = 6.dp, y = (-2).dp),
                                     )
-                                }
+                                },
                             ) {
                                 Icon(
                                     painter = painterResource(id = R.drawable.ic_cart),
                                     contentDescription = "Carrinho",
                                     tint = Color.White,
-                                    modifier = Modifier.size(24.dp)
+                                    modifier = Modifier.size(24.dp),
                                 )
                             }
                         }
                     }
-                }
+                },
             )
         },
         bottomBar = {
             HomeBottomBar(
                 selectedTab = HomeTab.PERFIL,
                 cartBadgeCount = cartItemCount,
-                onTabSelected = onNavigateTab
+                onTabSelected = onNavigateTab,
             )
-        }
+        },
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .background(bodyGradient)
                 .padding(innerPadding)
-                .verticalScroll(scrollState)
+                .verticalScroll(scrollState),
         ) {
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -283,10 +278,11 @@ fun PerfilScreen(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .shadow(3.dp, RoundedCornerShape(18.dp)),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = FundoBranco)
+                    .padding(horizontal = 16.dp),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = FundoBranco),
+                border = BorderStroke(1.dp, BordaAzulSuave),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(
                     modifier = Modifier
@@ -421,10 +417,11 @@ fun PerfilScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
-                    .shadow(2.dp, RoundedCornerShape(14.dp))
                     .clickable(onClick = onFalarComAtendente),
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = FundoBranco)
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = FundoBranco),
+                border = BorderStroke(1.dp, BordaAzulSuave),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Row(
                     modifier = Modifier
@@ -450,14 +447,14 @@ fun PerfilScreen(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Falar com a Sarinha (Dona)",
+                            text = "Atendimento Casa da Faxina",
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = TextoEscuro
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "+55 (00) 0000-0000 • Atendimento humanizado",
+                            text = "+55 (19) 99274-6707 • Atendimento humanizado",
                             fontSize = 12.sp,
                             color = TextoSecundario
                         )
@@ -488,10 +485,11 @@ fun PerfilScreen(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .shadow(1.dp, RoundedCornerShape(14.dp)),
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = FundoBranco)
+                    .padding(horizontal = 16.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = FundoBranco),
+                border = BorderStroke(1.dp, BordaAzulSuave),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -556,8 +554,8 @@ fun PerfilScreen(
                     onClick = { mostrarModalEditarPerfil = true },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp),
-                    shape = RoundedCornerShape(12.dp),
+                        .height(52.dp),
+                    shape = RoundedCornerShape(26.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = AzulPrimario,
                         contentColor = Color.White
@@ -574,8 +572,9 @@ fun PerfilScreen(
                     onClick = onSairDaConta,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp),
-                    shape = RoundedCornerShape(12.dp),
+                        .height(52.dp),
+                    shape = RoundedCornerShape(26.dp),
+                    border = BorderStroke(1.dp, Color(0xFFEF9A9A)),
                     colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = Color(0xFFD32F2F)
                     )
@@ -769,7 +768,7 @@ fun PerfilScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "Mantenha seus dados atualizados para combinar as entregas com a Sarinha:",
+                        text = "Mantenha seus dados atualizados para combinar as entregas com a Casa da Faxina:",
                         fontSize = 13.sp,
                         color = TextoSecundario
                     )
@@ -872,7 +871,7 @@ fun PerfilScreen(
                     )
 
                     Text(
-                        text = "• Atendimento Direto: Todo fechamento de pedido é realizado diretamente com a proprietária Sarinha via WhatsApp oficial.",
+                        text = "• Atendimento Direto: Todo fechamento de pedido é realizado diretamente com a equipe da Casa da Faxina via WhatsApp oficial.",
                         fontSize = 12.sp,
                         color = TextoSecundario,
                         lineHeight = 16.sp

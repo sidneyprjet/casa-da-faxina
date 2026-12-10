@@ -31,10 +31,13 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.foundation.border
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,12 +63,19 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myapplication.data.model.Usuario
 import com.example.myapplication.ui.cadastro.CadastroUiState
 import com.example.myapplication.ui.cadastro.CadastroViewModel
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
 import com.example.myapplication.ui.theme.AzulEscuro
+import com.example.myapplication.ui.theme.AzulOceano
 import com.example.myapplication.ui.theme.AzulPrimario
+import com.example.myapplication.ui.theme.AzulSafiraProfundo
+import com.example.myapplication.ui.theme.BordaAzulSuave
 import com.example.myapplication.ui.theme.BordaCinza
 import com.example.myapplication.ui.theme.FundoBranco
 import com.example.myapplication.ui.theme.FundoInput
+import com.example.myapplication.ui.theme.FundoNevoaAzul
 import com.example.myapplication.ui.theme.MyApplicationTheme
+import com.example.myapplication.ui.theme.OuroChampanhe
 import com.example.myapplication.ui.theme.TextoEscuro
 import com.example.myapplication.ui.theme.TextoSecundario
 import com.example.myapplication.ui.theme.VermelhoFaixa
@@ -424,21 +434,24 @@ fun CadastroContent(
             // Selo de Privacidade e LGPD
             Row(
                 modifier = Modifier
-                    .background(Color(0xFFF1F5F9), RoundedCornerShape(16.dp))
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .fillMaxWidth()
+                    .background(FundoNevoaAzul, RoundedCornerShape(14.dp))
+                    .border(BorderStroke(1.dp, BordaAzulSuave), RoundedCornerShape(14.dp))
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.ic_security),
                     contentDescription = "Proteção LGPD",
                     tint = AzulPrimario,
-                    modifier = Modifier.size(14.dp)
+                    modifier = Modifier.size(18.dp)
                 )
-                Spacer(modifier = Modifier.width(6.dp))
+                Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "Dados salvos com segurança no seu celular (LGPD)",
-                    fontSize = 11.sp,
-                    color = TextoSecundario,
+                    fontSize = 12.sp,
+                    color = TextoEscuro,
                     fontWeight = FontWeight.Medium
                 )
             }
@@ -452,17 +465,33 @@ fun CadastroContent(
 fun CadastroTopHeader(
     onVoltar: () -> Unit = {}
 ) {
+    val headerGradient = Brush.verticalGradient(
+        colors = listOf(AzulSafiraProfundo, AzulOceano)
+    )
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(AzulPrimario)
+            .background(headerGradient)
             .statusBarsPadding()
+            .drawBehind {
+                val lineHeight = 1.5.dp.toPx()
+                val lineY = size.height - lineHeight / 2f
+                drawLine(
+                    color = OuroChampanhe,
+                    start = androidx.compose.ui.geometry.Offset(0f, lineY),
+                    end = androidx.compose.ui.geometry.Offset(size.width, lineY),
+                    strokeWidth = lineHeight
+                )
+            }
             .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
         IconButton(
             onClick = onVoltar,
             modifier = Modifier
-                .size(44.dp)
+                .size(40.dp)
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .background(Color.White.copy(alpha = 0.15f))
                 .align(Alignment.CenterStart)
         ) {
             Icon(
@@ -483,13 +512,27 @@ private fun CampoSenhaCliente(
     error: String?,
     imeAction: ImeAction
 ) {
+    var senhaVisivel by remember { mutableStateOf(false) }
+
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = Modifier.fillMaxWidth(),
         label = { Text(label, color = Color.DarkGray) },
         singleLine = true,
-        visualTransformation = PasswordVisualTransformation(),
+        visualTransformation = if (senhaVisivel) VisualTransformation.None else PasswordVisualTransformation(),
+        trailingIcon = {
+            IconButton(onClick = { senhaVisivel = !senhaVisivel }) {
+                Icon(
+                    painter = painterResource(
+                        id = if (senhaVisivel) R.drawable.ic_eye_off else R.drawable.ic_eye
+                    ),
+                    contentDescription = if (senhaVisivel) "Ocultar senha" else "Exibir senha",
+                    tint = TextoSecundario,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+        },
         isError = error != null,
         supportingText = {
             error?.let { Text(it, color = VermelhoFaixa, fontSize = 12.sp) }

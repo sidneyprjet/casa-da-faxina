@@ -585,7 +585,7 @@ fun CarrinhoScreen(
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
-                        text = "Enviar para a Sarinha",
+                        text = "Enviar para a Casa da Faxina",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = AzulEscuro
