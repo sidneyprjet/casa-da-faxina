@@ -177,4 +177,35 @@ class SessionManager(context: Context) {
     fun obterVendasWhatsApp(produtoId: String): Int {
         return prefs.getInt("vendas_whatsapp_$produtoId", 0)
     }
+
+    data class PedidoInfo(
+        val protocolo: String,
+        val data: String,
+        val valorTotal: Double,
+        val endereco: String,
+        val status: String
+    )
+
+    fun salvarPedido(protocolo: String, valorTotal: Double, endereco: String) {
+        val pedidosAtuais = listarPedidos().toMutableList()
+        val dataAtual = java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.getDefault()).format(java.util.Date())
+        pedidosAtuais.add(0, PedidoInfo(protocolo, dataAtual, valorTotal, endereco, "Em preparação"))
+        val serialized = pedidosAtuais.joinToString("|||") { "${it.protocolo}###${it.data}###${it.valorTotal}###${it.endereco}###${it.status}" }
+        prefs.edit().putString("key_pedidos_cliente", serialized).apply()
+    }
+
+    fun listarPedidos(): List<PedidoInfo> {
+        val raw = prefs.getString("key_pedidos_cliente", "") ?: ""
+        if (raw.isBlank()) return emptyList()
+        return raw.split("|||").mapNotNull { line ->
+            val parts = line.split("###")
+            if (parts.size >= 5) {
+                PedidoInfo(parts[0], parts[1], parts[2].toDoubleOrNull() ?: 0.0, parts[3], parts[4])
+            } else null
+        }
+    }
+
+    fun limparPedidos() {
+        prefs.edit().remove("key_pedidos_cliente").apply()
+    }
 }

@@ -28,6 +28,8 @@ object WhatsAppHelper {
         context: Context,
         itens: List<ItemCarrinho>,
         usuario: Usuario?,
+        enderecoEntrega: String = "",
+        protocoloPedido: String = "",
         numeroDestino: String = numeroSarinhaWhatsApp
     ) {
         if (itens.isEmpty()) {
@@ -50,9 +52,15 @@ object WhatsAppHelper {
         val sb = StringBuilder()
         sb.append("✨ *OLÁ! NOVO PEDIDO - CASA DA FAXINA* ✨\n")
         sb.append("🙌 _(Mais um pedido abençoado na Casa da Faxina!)_\n\n")
+        if (protocoloPedido.isNotBlank()) {
+            sb.append("📋 *Protocolo:* $protocoloPedido\n")
+        }
         sb.append("👤 *Cliente:* $nomeCliente\n")
-        sb.append("📱 *Contato:* $telefoneCliente\n\n")
-        sb.append("📦 *ITENS ESCOLHIDOS:*\n")
+        sb.append("📱 *Contato:* $telefoneCliente\n")
+        if (enderecoEntrega.isNotBlank()) {
+            sb.append("📍 *Endereço de Entrega:* $enderecoEntrega\n")
+        }
+        sb.append("\n📦 *ITENS ESCOLHIDOS:*\n")
 
         itens.forEach { item ->
             val precoTotalItem = item.produto.preco * item.quantidade

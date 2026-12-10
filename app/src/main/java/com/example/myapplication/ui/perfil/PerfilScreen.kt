@@ -32,6 +32,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarDefaults
@@ -395,6 +397,141 @@ fun PerfilScreen(
                             fontWeight = FontWeight.SemiBold,
                             color = Color(0xFF2E7D32)
                         )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Seção Meus Pedidos
+            Text(
+                text = "Meus Pedidos",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = AzulEscuro,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            val pedidosCliente = remember { com.example.myapplication.data.local.SessionManager(context).listarPedidos() }
+            if (pedidosCliente.isEmpty()) {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = FundoBranco),
+                    border = BorderStroke(1.dp, BordaAzulSuave),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(text = "📦", fontSize = 32.sp)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "Nenhum pedido realizado ainda",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = TextoEscuro
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Seu histórico de compras aparecerá aqui.",
+                            fontSize = 12.sp,
+                            color = TextoSecundario,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    pedidosCliente.forEach { pedido ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = FundoBranco),
+                            border = BorderStroke(1.dp, BordaAzulSuave),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "Protocolo: ${pedido.protocolo}",
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = AzulPrimario
+                                    )
+                                    val (corBg, corTxt) = when (pedido.status) {
+                                        "Entregue" -> Color(0xFFE8F5E9) to Color(0xFF2E7D32)
+                                        "Cancelado" -> Color(0xFFFFEBEE) to Color(0xFFC62828)
+                                        else -> Color(0xFFE3F2FD) to Color(0xFF1565C0)
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(corBg)
+                                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = pedido.status,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = corTxt
+                                        )
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = "Data: ${pedido.data}",
+                                    fontSize = 12.sp,
+                                    color = TextoSecundario
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = "Endereço: ${pedido.endereco}",
+                                    fontSize = 12.sp,
+                                    color = TextoSecundario,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                HorizontalDivider(color = Color(0xFFF0E5E9), thickness = 1.dp)
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "Valor Total",
+                                        fontSize = 13.sp,
+                                        color = TextoSecundario
+                                    )
+                                    Text(
+                                        text = "R$ ${"%.2f".format(pedido.valorTotal).replace('.', ',')}",
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = AzulEscuro
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }

@@ -1,5 +1,6 @@
 package com.example.myapplication.ui.carrinho
 
+import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -22,25 +23,21 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
@@ -56,8 +53,8 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
@@ -79,6 +76,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
@@ -96,18 +95,11 @@ import com.example.myapplication.ui.theme.AzulSafiraProfundo
 import com.example.myapplication.ui.theme.AzulOceano
 import com.example.myapplication.ui.theme.AzulPrimario
 import com.example.myapplication.ui.theme.BordaAzulSuave
-import com.example.myapplication.ui.theme.BordaCinza
 import com.example.myapplication.ui.theme.FundoBranco
-import com.example.myapplication.ui.theme.FundoPrincipal
-import com.example.myapplication.ui.theme.FundoRosaMascote
-import com.example.myapplication.ui.theme.FundoRosaBochechaSuave
-import com.example.myapplication.ui.theme.FundoNevoaAzul
-import com.example.myapplication.ui.theme.FundoSoproVerde
 import com.example.myapplication.ui.theme.OuroChampanhe
 import com.example.myapplication.ui.theme.MyApplicationTheme
 import com.example.myapplication.ui.theme.TextoEscuro
 import com.example.myapplication.ui.theme.TextoSecundario
-import com.example.myapplication.ui.theme.VermelhoFaixa
 import com.example.myapplication.util.WhatsAppHelper
 
 data class ItemCarrinho(
@@ -132,7 +124,12 @@ fun CarrinhoScreen(
     onNavigateTab: (HomeTab) -> Unit = {}
 ) {
     val context = LocalContext.current
-    var mostrarDialogRevisao by remember { mutableStateOf(false) }
+    var etapaCarrinho by remember { mutableStateOf("CARRINHO") } // "CARRINHO", "CHECKOUT", "SUCESSO"
+    var ruaNumero by remember { mutableStateOf("") }
+    var cep by remember { mutableStateOf("") }
+    var cidadeUf by remember { mutableStateOf("") }
+    var protocoloGerado by remember { mutableStateOf("") }
+
     val scrollState = rememberScrollState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
     val bodyGradient = Brush.verticalGradient(
@@ -145,7 +142,6 @@ fun CarrinhoScreen(
     val subtotal = itens.sumOf { it.produto.preco * it.quantidade }
     val totalItens = itens.sumOf { it.quantidade }
 
-    // Pulsar no botão Revisar quando houver itens
     val infiniteTransition = rememberInfiniteTransition(label = "PulseRevisar")
     val pulseScale by infiniteTransition.animateFloat(
         initialValue = 1f,
@@ -195,7 +191,11 @@ fun CarrinhoScreen(
                 title = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            text = "CARRINHO",
+                            text = when (etapaCarrinho) {
+                                "CHECKOUT" -> "FINALIZAR COMPRA"
+                                "SUCESSO" -> "PEDIDO CONFIRMADO"
+                                else -> "CARRINHO"
+                            },
                             color = Color.White,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
@@ -214,7 +214,13 @@ fun CarrinhoScreen(
                 },
                 navigationIcon = {
                     IconButton(
-                        onClick = onVoltar,
+                        onClick = {
+                            if (etapaCarrinho == "CHECKOUT") {
+                                etapaCarrinho = "CARRINHO"
+                            } else {
+                                onVoltar()
+                            }
+                        },
                         modifier = Modifier
                             .padding(start = 4.dp)
                             .size(40.dp)
@@ -244,32 +250,6 @@ fun CarrinhoScreen(
                             modifier = Modifier.size(22.dp)
                         )
                     }
-                    Box(
-                        modifier = Modifier
-                            .padding(end = 4.dp)
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.15f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        IconButton(
-                            onClick = { /* já está no carrinho */ },
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_cart),
-                                contentDescription = "Carrinho",
-                                tint = Color.White,
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
-                        CircularCartBadge(
-                            count = totalItens,
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .offset(x = 1.dp, y = (-1).dp)
-                        )
-                    }
                 }
             )
         },
@@ -288,383 +268,424 @@ fun CarrinhoScreen(
                 .padding(innerPadding)
                 .verticalScroll(scrollState)
         ) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            // ── BANNER CABEÇALHO DO CARRINHO ──────────
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                contentAlignment = Alignment.TopCenter
-            ) {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = FundoBranco),
-                    border = BorderStroke(1.dp, BordaAzulSuave),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 18.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column {
-                            Text(
-                                text = "Tudo prontinho para revisar!",
-                                color = AzulEscuro,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = "Combine frete e entrega via WhatsApp",
-                                color = TextoSecundario,
-                                fontSize = 12.sp
-                            )
-                        }
+            when (etapaCarrinho) {
+                "CARRINHO" -> {
+                    // ── ETAPA 1: LISTA DO CARRINHO & RESUMO ──────────────────
+                    if (itens.isEmpty()) {
                         Box(
                             modifier = Modifier
-                                .size(40.dp)
-                                .clip(CircleShape)
-                                .background(Color(0xFFEAF2FB)),
+                                .fillMaxWidth()
+                                .padding(vertical = 60.dp, horizontal = 24.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(text = "🛒", fontSize = 20.sp)
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(text = "🛒", fontSize = 56.sp)
+                                Spacer(modifier = Modifier.height(14.dp))
+                                Text(
+                                    text = "Seu carrinho está vazio",
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = AzulEscuro
+                                )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = "Adicione produtos incríveis da Casa da Faxina!",
+                                    fontSize = 13.sp,
+                                    color = TextoSecundario
+                                )
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Button(
+                                    onClick = { onNavigateTab(HomeTab.INICIO) },
+                                    shape = RoundedCornerShape(16.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = AzulPrimario)
+                                ) {
+                                    Text(
+                                        "Explorar produtos",
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 15.sp
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            itens.forEach { item ->
+                                ItemCarrinhoCard(
+                                    item = item,
+                                    onIncrement = { onIncrementItem(item) },
+                                    onDecrement = { onDecrementItem(item) },
+                                    onRemover = { onRemoverItem(item) }
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        // Resumo de Valores
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            shape = RoundedCornerShape(20.dp),
+                            colors = CardDefaults.cardColors(containerColor = FundoBranco),
+                            border = BorderStroke(1.dp, BordaAzulSuave),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp, vertical = 18.dp)
+                            ) {
+                                Text(
+                                    text = "Resumo do pedido",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = TextoSecundario,
+                                    letterSpacing = 0.3.sp
+                                )
+
+                                Spacer(modifier = Modifier.height(14.dp))
+
+                                itens.forEach { item ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 3.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = "${item.quantidade}× ${item.produto.nome}",
+                                            fontSize = 13.sp,
+                                            color = TextoEscuro,
+                                            modifier = Modifier.weight(1f),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = "R$ ${"%.2f".format(item.produto.preco * item.quantidade).replace('.', ',')}",
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = TextoEscuro
+                                        )
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(12.dp))
+                                HorizontalDivider(color = Color(0xFFF0E5E9), thickness = 1.dp)
+                                Spacer(modifier = Modifier.height(12.dp))
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "Subtotal",
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = TextoEscuro
+                                    )
+                                    Text(
+                                        text = "R$ ${"%.2f".format(subtotal).replace('.', ',')}",
+                                        fontSize = 22.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = AzulPrimario
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(20.dp))
+
+                        // Botão Revisar Pedido
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp)
+                        ) {
+                            Button(
+                                onClick = {
+                                    if (itens.isEmpty()) {
+                                        Toast.makeText(context, "Seu carrinho está vazio!", Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        etapaCarrinho = "CHECKOUT"
+                                    }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(58.dp)
+                                    .scale(pulseScale)
+                                    .shadow(
+                                        elevation = 14.dp,
+                                        shape = RoundedCornerShape(29.dp),
+                                        ambientColor = AmareloDestaque.copy(alpha = 0.6f),
+                                        spotColor = AmareloDestaque.copy(alpha = 0.9f)
+                                    ),
+                                shape = RoundedCornerShape(29.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = AmareloDestaque,
+                                    contentColor = TextoEscuro
+                                )
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center
+                                ) {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.ic_whatsapp),
+                                        contentDescription = null,
+                                        tint = Color(0xFF1A1A1A),
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Text(
+                                        text = "Revisar pedido",
+                                        fontSize = 17.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = TextoEscuro
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = ">",
+                                        fontSize = 20.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = AzulEscuro
+                                    )
+                                }
+                            }
                         }
                     }
                 }
-            }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // ── LISTA DE ITENS ────────────────────────────────────────────────
-            if (itens.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 60.dp, horizontal = 24.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(text = "🛒", fontSize = 56.sp)
-                        Spacer(modifier = Modifier.height(14.dp))
+                "CHECKOUT" -> {
+                    // ── ETAPA 2: CHECKOUT RÁPIDO (ENDEREÇO DE ENTREGA) ─────────
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
                         Text(
-                            text = "Seu carrinho está vazio",
+                            text = "Endereço de Entrega",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
                             color = AzulEscuro
                         )
-                        Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "Adicione produtos incríveis da Casa da Faxina!",
+                            text = "Informe onde deseja receber seus produtos de limpeza da Casa da Faxina.",
                             fontSize = 13.sp,
-                            color = TextoSecundario
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Button(
-                            onClick = { onNavigateTab(HomeTab.INICIO) },
-                            shape = RoundedCornerShape(16.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = AzulPrimario)
-                        ) {
-                            Text(
-                                "Explorar produtos",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp
-                            )
-                        }
-                    }
-                }
-            } else {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    itens.forEach { item ->
-                        ItemCarrinhoCard(
-                            item = item,
-                            onIncrement = { onIncrementItem(item) },
-                            onDecrement = { onDecrementItem(item) },
-                            onRemover = { onRemoverItem(item) }
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // ── RESUMO DE VALORES ─────────────────────────────────────────
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = FundoBranco),
-                    border = BorderStroke(1.dp, BordaAzulSuave),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 18.dp)
-                    ) {
-                        // Título da seção
-                        Text(
-                            text = "Resumo do pedido",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
                             color = TextoSecundario,
-                            letterSpacing = 0.3.sp
+                            lineHeight = 18.sp
                         )
+
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        OutlinedTextField(
+                            value = ruaNumero,
+                            onValueChange = { ruaNumero = it },
+                            label = { Text("Rua e Número (ex: Rua das Flores, 123)") },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Next)
+                        )
+
+                        OutlinedTextField(
+                            value = cep,
+                            onValueChange = { cep = it },
+                            label = { Text("CEP (ex: 13000-000)") },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next)
+                        )
+
+                        OutlinedTextField(
+                            value = cidadeUf,
+                            onValueChange = { cidadeUf = it },
+                            label = { Text("Cidade / UF (ex: Campinas / SP)") },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done)
+                        )
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        // Resumo rápido no checkout
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = FundoBranco),
+                            border = BorderStroke(1.dp, BordaAzulSuave)
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                Text(
+                                    text = "Total a pagar: R$ ${"%.2f".format(subtotal).replace('.', ',')}",
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = AzulPrimario
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "Pagamento combinado diretamente no WhatsApp oficial.",
+                                    fontSize = 12.sp,
+                                    color = TextoSecundario
+                                )
+                            }
+                        }
 
                         Spacer(modifier = Modifier.height(14.dp))
 
-                        // Linha por produto
-                        itens.forEach { item ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 3.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "${item.quantidade}× ${item.produto.nome}",
-                                    fontSize = 13.sp,
-                                    color = TextoEscuro,
-                                    modifier = Modifier.weight(1f),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                        Button(
+                            onClick = {
+                                if (ruaNumero.isBlank() || cep.isBlank() || cidadeUf.isBlank()) {
+                                    Toast.makeText(context, "Preencha todos os campos do endereço!", Toast.LENGTH_SHORT).show()
+                                    return@Button
+                                }
+                                val protocolo = "#CF" + (10000..99999).random()
+                                protocoloGerado = protocolo
+                                val enderecoCompleto = "$ruaNumero, CEP: $cep - $cidadeUf"
+
+                                // Salva o pedido no histórico local (SessionManager)
+                                try {
+                                    com.example.myapplication.data.local.SessionManager(context)
+                                        .salvarPedido(protocolo, subtotal, enderecoCompleto)
+                                } catch (_: Exception) {}
+
+                                WhatsAppHelper.enviarPedido(
+                                    context = context,
+                                    itens = itens,
+                                    usuario = null,
+                                    enderecoEntrega = enderecoCompleto,
+                                    protocoloPedido = protocolo
                                 )
-                                Text(
-                                    text = "R$ ${"%.2f".format(item.produto.preco * item.quantidade).replace('.', ',')}",
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = TextoEscuro
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(12.dp))
-                        HorizontalDivider(color = Color(0xFFF0E5E9), thickness = 1.dp)
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        // Subtotal em destaque
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "Subtotal",
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = TextoEscuro
-                            )
-                            Text(
-                                text = "R$ ${"%.2f".format(subtotal).replace('.', ',')}",
-                                fontSize = 22.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = AzulPrimario
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        // Frete
-                        Row(
+                                etapaCarrinho = "SUCESSO"
+                            },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Color(0xFFEAF2FB), RoundedCornerShape(12.dp))
-                                .border(1.dp, BordaAzulSuave.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(text = "🚚", fontSize = 18.sp)
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Column {
-                                    Text(
-                                        text = "Entrega / Frete",
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = TextoEscuro
-                                    )
-                                    Text(
-                                        text = "Combinamos no WhatsApp",
-                                        fontSize = 11.sp,
-                                        color = TextoSecundario
-                                    )
-                                }
-                            }
-                            Text(
-                                text = "A combinar",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = AzulPrimario
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // ── BOTÃO REVISAR PEDIDO — surreal, pulsante, amarelo com sombra ──
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                ) {
-                    Button(
-                        onClick = { mostrarDialogRevisao = true },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(58.dp)
-                            .scale(pulseScale)
-                            .shadow(
-                                elevation = 14.dp,
-                                shape = RoundedCornerShape(29.dp),
-                                ambientColor = AmareloDestaque.copy(alpha = 0.6f),
-                                spotColor = AmareloDestaque.copy(alpha = 0.9f)
-                            ),
-                        shape = RoundedCornerShape(29.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = AmareloDestaque,
-                            contentColor = TextoEscuro
-                        )
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
+                                .height(56.dp)
+                                .shadow(8.dp, RoundedCornerShape(28.dp)),
+                            shape = RoundedCornerShape(28.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF25D366))
                         ) {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_whatsapp),
                                 contentDescription = null,
-                                tint = Color(0xFF1A1A1A),
-                                modifier = Modifier.size(20.dp)
+                                tint = Color.White,
+                                modifier = Modifier.size(22.dp)
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = "Revisar pedido",
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = TextoEscuro
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = ">",
-                                fontSize = 20.sp,
+                                text = "Confirmar Pedido",
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = AzulEscuro
+                                color = Color.White
                             )
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(30.dp))
-            }
-        }
-    }
-
-    // ── DIALOG DE CONFIRMAÇÃO ─────────────────────────────────────────────────
-    if (mostrarDialogRevisao) {
-        AlertDialog(
-            onDismissRequest = { mostrarDialogRevisao = false },
-            title = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_whatsapp),
-                        contentDescription = "WhatsApp",
-                        tint = Color(0xFF25D366),
-                        modifier = Modifier.size(26.dp)
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text(
-                        text = "Enviar para a Casa da Faxina",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = AzulEscuro
-                    )
-                }
-            },
-            text = {
-                Column {
-                    Text(
-                        text = "Seu pedido será enviado diretamente para o WhatsApp oficial da loja para combinar entrega e frete.",
-                        fontSize = 13.sp,
-                        color = TextoEscuro,
-                        lineHeight = 19.sp
-                    )
-                    Spacer(modifier = Modifier.height(14.dp))
-                    Box(
+                "SUCESSO" -> {
+                    // ── ETAPA 3: PEDIDO REALIZADO! ────────────────────────────
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Color(0xFFEEF4FF), RoundedCornerShape(12.dp))
-                            .padding(12.dp)
+                            .padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
                     ) {
-                        Row(
+                        Spacer(modifier = Modifier.height(20.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(90.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFFE8F5E9)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(text = "✅", fontSize = 48.sp)
+                        }
+
+                        Spacer(modifier = Modifier.height(20.dp))
+
+                        Text(
+                            text = "Pedido Realizado!",
+                            fontSize = 26.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = AzulEscuro
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "Seu pedido foi confirmado com sucesso.",
+                            fontSize = 14.sp,
+                            color = TextoSecundario,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        Card(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = FundoBranco),
+                            border = BorderStroke(1.dp, BordaAzulSuave)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(20.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = "Nº do pedido:",
+                                    fontSize = 13.sp,
+                                    color = TextoSecundario
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = protocoloGerado.ifBlank { "#CF26578" },
+                                    fontSize = 22.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = AzulPrimario
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(28.dp))
+
+                        Button(
+                            onClick = { onNavigateTab(HomeTab.INICIO) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(52.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = AzulPrimario)
                         ) {
                             Text(
-                                text = "Total (${itens.sumOf { it.quantidade }} itens)",
-                                fontSize = 13.sp,
-                                color = TextoSecundario
-                            )
-                            Text(
-                                text = "R$ ${"%.2f".format(subtotal).replace('.', ',')}",
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = AzulPrimario
+                                text = "Continuar Comprando",
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
                             )
                         }
                     }
                 }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        mostrarDialogRevisao = false
-                        onConfirmarPedidoWhatsApp(itens)
-                    },
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF25D366))
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_whatsapp),
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        "Confirmar no WhatsApp",
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            },
-            dismissButton = {
-                OutlinedButton(
-                    onClick = { mostrarDialogRevisao = false },
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("Voltar", color = TextoEscuro)
-                }
-            },
-            containerColor = FundoBranco,
-            shape = RoundedCornerShape(20.dp)
-        )
+            }
+
+            Spacer(modifier = Modifier.height(40.dp))
+        }
     }
 }
 
-// ── CARD DE ITEM DO CARRINHO — Premium, igual ao design do anexo ─────────────
+// ── CARD DE ITEM DO CARRINHO — Premium ────────────────────────────────────────
 @Composable
 fun ItemCarrinhoCard(
     item: ItemCarrinho,
@@ -673,8 +694,7 @@ fun ItemCarrinhoCard(
     onRemover: () -> Unit = {}
 ) {
     Card(
-        modifier = Modifier
-            .fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = FundoBranco),
         border = BorderStroke(1.dp, BordaAzulSuave),
@@ -686,14 +706,12 @@ fun ItemCarrinhoCard(
                 .padding(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // ── Imagem do produto: quadrado grande e nítido ──────────────────
             Box(
                 modifier = Modifier
                     .size(58.dp)
                     .clip(RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                // Imagem real do produto se disponível, senão ilustração vetorial
                 if (item.produto.imagemRes != 0) {
                     Image(
                         painter = painterResource(id = item.produto.imagemRes),
@@ -714,11 +732,7 @@ fun ItemCarrinhoCard(
 
             Spacer(modifier = Modifier.width(14.dp))
 
-            // ── Detalhes à direita ────────────────────────────────────────────
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-                // Nome + Lixeira
+            Column(modifier = Modifier.weight(1f)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -751,7 +765,6 @@ fun ItemCarrinhoCard(
 
                 Spacer(modifier = Modifier.height(6.dp))
 
-                // Preço em azul bold
                 Text(
                     text = "R$ ${"%.2f".format(item.produto.preco).replace('.', ',')}",
                     fontSize = 18.sp,
@@ -761,13 +774,11 @@ fun ItemCarrinhoCard(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                // ── Stepper "— N +" moderno ───────────────────────────────────
                 Row(
                     modifier = Modifier.align(Alignment.End),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
-                    // Botão –
                     Box(
                         modifier = Modifier
                             .size(34.dp)
@@ -789,7 +800,6 @@ fun ItemCarrinhoCard(
                         )
                     }
 
-                    // Quantidade animada
                     AnimatedContent(
                         targetState = item.quantidade,
                         transitionSpec = {
@@ -807,7 +817,6 @@ fun ItemCarrinhoCard(
                         )
                     }
 
-                    // Botão +
                     Box(
                         modifier = Modifier
                             .size(34.dp)
