@@ -90,7 +90,12 @@ class AdminAuthViewModel(application: Application) : AndroidViewModel(applicatio
                     error = if (valid) null else "Senha incorreta."
                 )
             }
-            if (valid) mutableLoginSuccess.emit(Unit)
+            if (valid) {
+                try {
+                    com.example.myapplication.data.local.SessionManager(getApplication()).limparSessao()
+                } catch (_: Exception) {}
+                mutableLoginSuccess.emit(Unit)
+            }
         }
     }
 
@@ -131,6 +136,9 @@ class AdminAuthViewModel(application: Application) : AndroidViewModel(applicatio
                     senhaMaster = passwordHash
                 ).also { lojaConfigDao.insertOuAtualizar(it) }
             }.onSuccess { config ->
+                try {
+                    com.example.myapplication.data.local.SessionManager(getApplication()).limparSessao()
+                } catch (_: Exception) {}
                 currentConfig = config
                 mutableUiState.update {
                     it.copy(

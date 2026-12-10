@@ -205,7 +205,40 @@ class SessionManager(context: Context) {
         }
     }
 
+    fun atualizarStatusPedido(protocolo: String, novoStatus: String) {
+        val pedidosAtuais = listarPedidos().toMutableList()
+        val index = pedidosAtuais.indexOfFirst { it.protocolo == protocolo }
+        if (index >= 0) {
+            val p = pedidosAtuais[index]
+            pedidosAtuais[index] = p.copy(status = novoStatus)
+            val serialized = pedidosAtuais.joinToString("|||") { "${it.protocolo}###${it.data}###${it.valorTotal}###${it.endereco}###${it.status}" }
+            prefs.edit().putString("key_pedidos_cliente", serialized).apply()
+        }
+    }
+
     fun limparPedidos() {
         prefs.edit().remove("key_pedidos_cliente").apply()
+    }
+
+    data class FuncionarioAdmin(
+        val nome: String,
+        val email: String,
+        val perfil: String // "Dona / Administradora" ou "Funcionário"
+    )
+
+    fun listarFuncionarios(): List<FuncionarioAdmin> {
+        val raw = prefs.getString("key_funcionarios_admin", "Sarinha (Proprietária)|sarinha@casadafaxina.com|Dona / Administradora") ?: ""
+        if (raw.isBlank()) return emptyList()
+        return raw.split("|||").mapNotNull { line ->
+            val parts = line.split("###")
+            if (parts.size >= 3) FuncionarioAdmin(parts[0], parts[1], parts[2]) else null
+        }
+    }
+
+    fun adicionarFuncionario(nome: String, email: String, perfil: String) {
+        val atuais = listarFuncionarios().toMutableList()
+        atuais.add(FuncionarioAdmin(nome, email, perfil))
+        val serialized = atuais.joinToString("|||") { "${it.nome}###${it.email}###${it.perfil}" }
+        prefs.edit().putString("key_funcionarios_admin", serialized).apply()
     }
 }
