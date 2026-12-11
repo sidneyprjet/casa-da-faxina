@@ -34,6 +34,7 @@ class SessionManager(context: Context) {
     }
 
     fun salvarSessao(usuario: Usuario) {
+        prefs.edit().putBoolean("admin_authenticated_flag", false).apply()
         prefs.edit().apply {
             putBoolean(KEY_IS_LOGGED_IN, true)
             if (!usuario.isVisitante) {
