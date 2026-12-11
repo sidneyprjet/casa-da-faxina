@@ -242,4 +242,74 @@ class SessionManager(context: Context) {
         val serialized = atuais.joinToString("|||") { "${it.nome}###${it.email}###${it.perfil}" }
         prefs.edit().putString("key_funcionarios_admin", serialized).apply()
     }
+
+    fun ativarSuporteTemporario24h(): Long {
+        val expiresAt = System.currentTimeMillis() + 24L * 60L * 60L * 1000L
+        prefs.edit().putLong("key_suporte_temp_expires_at", expiresAt).apply()
+        registrarAtividadeAdmin("Acesso temporário de Suporte Técnico ativado (24h)")
+        return expiresAt
+    }
+
+    fun encerrarSuporteTemporario() {
+        prefs.edit().remove("key_suporte_temp_expires_at").apply()
+        registrarAtividadeAdmin("Acesso temporário de Suporte Técnico encerrado")
+    }
+
+    fun obterExpiracaoSuporteTemporario(): Long {
+        val expiresAt = prefs.getLong("key_suporte_temp_expires_at", 0L)
+        if (expiresAt > 0L && expiresAt <= System.currentTimeMillis()) {
+            prefs.edit().remove("key_suporte_temp_expires_at").apply()
+            return 0L
+        }
+        return expiresAt
+    }
+
+    fun isSuporteTemporarioAtivo(): Boolean {
+        return obterExpiracaoSuporteTemporario() > System.currentTimeMillis()
+    }
+
+    fun obterTextoExpiracaoSuporte(): String {
+        val expiresAt = obterExpiracaoSuporteTemporario()
+        if (expiresAt <= 0L) return "Inativo"
+        val restanteMs = (expiresAt - System.currentTimeMillis()).coerceAtLeast(0L)
+        val totalMinutos = restanteMs / 60_000L
+        val horas = totalMinutos / 60L
+        val minutos = totalMinutos % 60L
+        return when {
+            horas >= 23L && minutos >= 55L -> "24 horas"
+            horas > 0L -> "${horas}h ${minutos}min"
+            else -> "${minutos.coerceAtLeast(1L)} min"
+        }
+    }
+
+    fun registrarAtividadeAdmin(descricao: String) {
+        val formatter = java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.getDefault())
+        val entrada = "${formatter.format(java.util.Date())} • $descricao"
+        val atuais = listarAtividadesAdmin(incluirPadrao = false).toMutableList()
+        atuais.add(0, entrada)
+        val limitadas = atuais.take(20)
+        prefs.edit().putString("key_admin_activity_logs", limitadas.joinToString("|||")).apply()
+    }
+
+    fun listarAtividadesAdmin(incluirPadrao: Boolean = true): List<String> {
+        val raw = prefs.getString("key_admin_activity_logs", "") ?: ""
+        val logs = if (raw.isBlank()) emptyList() else raw.split("|||").filter { it.isNotBlank() }
+        return if (logs.isEmpty() && incluirPadrao) {
+            listOf(
+                "Sessão protegida verificada no dispositivo",
+                "Catálogo local sincronizado com sucesso",
+                "Auditoria de segurança pronta"
+            )
+        } else {
+            logs
+        }
+    }
+
+    fun revogarSessoesAdmin() {
+        prefs.edit()
+            .remove("key_suporte_temp_expires_at")
+            .putBoolean("admin_authenticated_flag", false)
+            .apply()
+        registrarAtividadeAdmin("Todas as sessões administrativas foram revogadas")
+    }
 }

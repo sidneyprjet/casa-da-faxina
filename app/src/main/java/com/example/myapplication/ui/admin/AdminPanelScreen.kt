@@ -88,10 +88,11 @@ fun AdminPanelScreen(
     passwordChangeBusy: Boolean = false,
     onChangeMasterPassword: (String, String) -> Unit = { _, _ -> },
     onClearPasswordChangeResult: () -> Unit = {},
+    initialTab: Int = 0,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    var selectedTab by remember { mutableStateOf(0) } // 0: Produtos, 1: Pedidos, 2: Equipe
+    var selectedTab by remember(initialTab) { mutableStateOf(initialTab.coerceIn(0, 2)) } // 0: Produtos, 1: Pedidos, 2: Equipe
     var produtoParaExcluir by remember { mutableStateOf<Produto?>(null) }
     var mostrarConfiguracoesSenha by remember { mutableStateOf(false) }
     var mostrarAdicionarFuncionario by remember { mutableStateOf(false) }

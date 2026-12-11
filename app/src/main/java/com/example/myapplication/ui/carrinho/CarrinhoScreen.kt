@@ -129,6 +129,7 @@ fun CarrinhoScreen(
     var cep by remember { mutableStateOf("") }
     var cidadeUf by remember { mutableStateOf("") }
     var protocoloGerado by remember { mutableStateOf("") }
+    var enderecoConfirmado by remember { mutableStateOf("") }
 
     val scrollState = rememberScrollState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
@@ -554,6 +555,7 @@ fun CarrinhoScreen(
                                 val protocolo = "#CF" + (10000..99999).random()
                                 protocoloGerado = protocolo
                                 val enderecoCompleto = "$ruaNumero, CEP: $cep - $cidadeUf"
+                                enderecoConfirmado = enderecoCompleto
 
                                 // Salva o pedido no histórico local (SessionManager)
                                 try {
@@ -626,8 +628,9 @@ fun CarrinhoScreen(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Seu pedido foi confirmado com sucesso.",
+                            text = "Seu pedido foi encaminhado! Conclua o envio no WhatsApp oficial e a equipe Casa da Faxina entrará em contato para confirmar entrega e pagamento.",
                             fontSize = 14.sp,
+                            lineHeight = 20.sp,
                             color = TextoSecundario,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
@@ -658,10 +661,30 @@ fun CarrinhoScreen(
                                     fontWeight = FontWeight.ExtraBold,
                                     color = AzulPrimario
                                 )
+                                Spacer(modifier = Modifier.height(14.dp))
+                                HorizontalDivider(color = BordaAzulSuave)
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(Color(0xFFF1F5F9))
+                                        .padding(horizontal = 12.dp, vertical = 10.dp)
+                                ) {
+                                    Text(
+                                        text = "🔒 Segurança: a Casa da Faxina nunca pede códigos ou senhas por mensagem.",
+                                        fontSize = 12.sp,
+                                        lineHeight = 17.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = TextoSecundario,
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(28.dp))
+                        Spacer(modifier = Modifier.height(24.dp))
 
                         Button(
                             onClick = { onNavigateTab(HomeTab.INICIO) },
@@ -676,6 +699,42 @@ fun CarrinhoScreen(
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        OutlinedButton(
+                            onClick = {
+                                val usuarioLogado = com.example.myapplication.data.local.SessionManager(context).obterUsuario()
+                                WhatsAppHelper.enviarPedido(
+                                    context = context,
+                                    itens = itens,
+                                    usuario = usuarioLogado,
+                                    enderecoEntrega = enderecoConfirmado,
+                                    protocoloPedido = protocoloGerado.ifBlank { "#CF26578" }
+                                )
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(46.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, Color(0xFF1E8E3E).copy(alpha = 0.45f)),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = Color(0xFF1E8E3E)
+                            )
+                        ) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_whatsapp),
+                                contentDescription = null,
+                                tint = Color(0xFF1E8E3E),
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Reenviar no WhatsApp Oficial",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
                     }

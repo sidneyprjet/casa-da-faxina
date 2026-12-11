@@ -20,10 +20,29 @@ import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
+enum class AdminAccessProfile(
+    val cardTitle: String,
+    val badgeLabel: String
+) {
+    PROPRIETARIO(
+        cardTitle = "Proprietário do Aplicativo (Painel Exclusivo)",
+        badgeLabel = "Proprietário"
+    ),
+    ADMINISTRADORA(
+        cardTitle = "Administradora da Loja (Gestão Operacional)",
+        badgeLabel = "Administradora"
+    ),
+    SUPORTE_TECNICO(
+        cardTitle = "Suporte Técnico (Acesso Temporário)",
+        badgeLabel = "Suporte Técnico"
+    )
+}
+
 data class AdminAuthUiState(
     val isLoading: Boolean = true,
     val hasMasterPassword: Boolean = false,
     val storeName: String = "",
+    val selectedProfile: AdminAccessProfile = AdminAccessProfile.PROPRIETARIO,
     val isBusy: Boolean = false,
     val isAuthenticated: Boolean = false,
     val error: String? = null,
@@ -40,7 +59,7 @@ class AdminAuthViewModel(application: Application) : AndroidViewModel(applicatio
     private val mutableUiState = MutableStateFlow(AdminAuthUiState())
     val uiState = mutableUiState.asStateFlow()
 
-    private val mutableLoginSuccess = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    private val mutableLoginSuccess = MutableSharedFlow<AdminAccessProfile>(extraBufferCapacity = 1)
     val loginSuccess = mutableLoginSuccess.asSharedFlow()
 
     @Volatile
@@ -61,8 +80,21 @@ class AdminAuthViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    fun selectProfile(profile: AdminAccessProfile) {
+        mutableUiState.update { it.copy(selectedProfile = profile, error = null) }
+    }
+
     fun clearError() {
         mutableUiState.update { it.copy(error = null) }
+    }
+
+    fun logoutAdmin() {
+        mutableUiState.update {
+            it.copy(
+                isAuthenticated = false,
+                error = null
+            )
+        }
     }
 
     fun login(password: String) {
@@ -92,9 +124,13 @@ class AdminAuthViewModel(application: Application) : AndroidViewModel(applicatio
             }
             if (valid) {
                 try {
-                    com.example.myapplication.data.local.SessionManager(getApplication()).limparSessao()
+                    val session = com.example.myapplication.data.local.SessionManager(getApplication())
+                    session.limparSessao()
+                    session.registrarAtividadeAdmin(
+                        "Login autenticado (${mutableUiState.value.selectedProfile.badgeLabel})"
+                    )
                 } catch (_: Exception) {}
-                mutableLoginSuccess.emit(Unit)
+                mutableLoginSuccess.emit(mutableUiState.value.selectedProfile)
             }
         }
     }
@@ -137,7 +173,11 @@ class AdminAuthViewModel(application: Application) : AndroidViewModel(applicatio
                 ).also { lojaConfigDao.insertOuAtualizar(it) }
             }.onSuccess { config ->
                 try {
-                    com.example.myapplication.data.local.SessionManager(getApplication()).limparSessao()
+                    val session = com.example.myapplication.data.local.SessionManager(getApplication())
+                    session.limparSessao()
+                    session.registrarAtividadeAdmin(
+                        "Configuração inicial criada (${mutableUiState.value.selectedProfile.badgeLabel})"
+                    )
                 } catch (_: Exception) {}
                 currentConfig = config
                 mutableUiState.update {
@@ -149,7 +189,7 @@ class AdminAuthViewModel(application: Application) : AndroidViewModel(applicatio
                         error = null
                     )
                 }
-                mutableLoginSuccess.emit(Unit)
+                mutableLoginSuccess.emit(mutableUiState.value.selectedProfile)
             }.onFailure {
                 mutableUiState.update {
                     it.copy(isBusy = false, error = "Não foi possível salvar a configuração. Tente novamente.")
@@ -194,6 +234,10 @@ class AdminAuthViewModel(application: Application) : AndroidViewModel(applicatio
                 }
             }.onSuccess { updatedConfig ->
                 currentConfig = updatedConfig
+                runCatching {
+                    com.example.myapplication.data.local.SessionManager(getApplication())
+                        .registrarAtividadeAdmin("Senha master alterada com sucesso")
+                }
                 mutableUiState.update {
                     it.copy(
                         isBusy = false,

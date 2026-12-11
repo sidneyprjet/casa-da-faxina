@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.collectAsState
@@ -33,10 +34,14 @@ import com.example.myapplication.data.model.Produto
 import com.example.myapplication.data.model.Usuario
 import com.example.myapplication.navigation.AppNavigation
 import com.example.myapplication.ui.admin.AddProductScreen
+import com.example.myapplication.ui.admin.AdminAccessProfile
 import com.example.myapplication.ui.admin.AdminLoginScreen
 import com.example.myapplication.ui.admin.AdminAuthViewModel
 import com.example.myapplication.ui.admin.AdminMetricsScreen
 import com.example.myapplication.ui.admin.AdminPanelScreen
+import com.example.myapplication.ui.admin.ProprietarioDashboardScreen
+import com.example.myapplication.ui.admin.SegurancaSessoesScreen
+import com.example.myapplication.ui.admin.SuporteTecnicoScreen
 import com.example.myapplication.ui.carrinho.ItemCarrinho
 import com.example.myapplication.ui.home.produtosExemplo
 import com.example.myapplication.ui.categorias.todosProdutosCategorias
@@ -52,9 +57,12 @@ enum class AppDestination {
     SPLASH,
     CADASTRO,
     ADMIN_LOGIN,
+    PROPRIETARIO_DASHBOARD,
     ADMIN_PANEL,
     ADMIN_METRICS,
     ADD_PRODUCT,
+    SUPORTE_TECNICO,
+    SEGURANCA_SESSOES,
     APP_MAIN // Abrange a navegação interna com NavHost (Home, Categorias, Carrinho, Detalhes, Perfil)
 }
 
@@ -107,6 +115,8 @@ class MainActivity : ComponentActivity() {
                 val produtosAdmin by produtosFlow.collectAsState(initial = emptyList())
                 val adminAuthState by adminAuthViewModel.uiState.collectAsState()
                 var currentScreen by remember { mutableStateOf(AppDestination.SPLASH) }
+                var adminPanelInitialTab by remember { mutableIntStateOf(0) }
+                var metricsReturnDestination by remember { mutableStateOf(AppDestination.ADMIN_PANEL) }
                 var selectedProduto by remember { mutableStateOf(produtoDetalheExemplo) }
                 var produtoEmEdicao by remember { mutableStateOf<Produto?>(null) }
                 var usuarioAtivo by remember { mutableStateOf<Usuario?>(sessionManager.obterUsuario()) }
@@ -180,6 +190,38 @@ class MainActivity : ComponentActivity() {
                     currentScreen = AppDestination.SPLASH
                 }
 
+                BackHandler(enabled = currentScreen == AppDestination.ADMIN_LOGIN) {
+                    currentScreen = AppDestination.APP_MAIN
+                }
+
+                BackHandler(enabled = currentScreen == AppDestination.PROPRIETARIO_DASHBOARD) {
+                    currentScreen = AppDestination.APP_MAIN
+                }
+
+                BackHandler(enabled = currentScreen == AppDestination.SUPORTE_TECNICO) {
+                    currentScreen = AppDestination.PROPRIETARIO_DASHBOARD
+                }
+
+                BackHandler(enabled = currentScreen == AppDestination.SEGURANCA_SESSOES) {
+                    currentScreen = AppDestination.PROPRIETARIO_DASHBOARD
+                }
+
+                BackHandler(enabled = currentScreen == AppDestination.ADMIN_PANEL) {
+                    currentScreen = if (adminAuthState.selectedProfile == AdminAccessProfile.PROPRIETARIO) {
+                        AppDestination.PROPRIETARIO_DASHBOARD
+                    } else {
+                        AppDestination.APP_MAIN
+                    }
+                }
+
+                BackHandler(enabled = currentScreen == AppDestination.ADMIN_METRICS) {
+                    currentScreen = metricsReturnDestination
+                }
+
+                BackHandler(enabled = currentScreen == AppDestination.ADD_PRODUCT) {
+                    currentScreen = AppDestination.ADMIN_PANEL
+                }
+
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
@@ -230,24 +272,82 @@ class MainActivity : ComponentActivity() {
                             AppDestination.ADMIN_LOGIN -> {
                                 AdminLoginScreen(
                                     authViewModel = adminAuthViewModel,
-                                    onLoginSuccess = {
-                                        Toast.makeText(
-                                            this,
-                                            "Acesso administrativo confirmado.",
-                                            Toast.LENGTH_SHORT
-                                        ).show()
-                                        currentScreen = AppDestination.ADMIN_PANEL
+                                    onLoginSuccess = { profile ->
+                                        when (profile) {
+                                            AdminAccessProfile.PROPRIETARIO -> {
+                                                Toast.makeText(
+                                                    this,
+                                                    "Acesso do Proprietário confirmado.",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                                currentScreen = AppDestination.PROPRIETARIO_DASHBOARD
+                                            }
+                                            AdminAccessProfile.ADMINISTRADORA -> {
+                                                Toast.makeText(
+                                                    this,
+                                                    "Acesso da Administradora confirmado.",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                                adminPanelInitialTab = 0
+                                                currentScreen = AppDestination.ADMIN_PANEL
+                                            }
+                                            AdminAccessProfile.SUPORTE_TECNICO -> {
+                                                Toast.makeText(
+                                                    this,
+                                                    "Acesso temporário de Suporte Técnico confirmado.",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                                adminPanelInitialTab = 0
+                                                currentScreen = AppDestination.ADMIN_PANEL
+                                            }
+                                        }
                                     },
                                     onBackToStore = {
                                         currentScreen = AppDestination.APP_MAIN
                                     }
                                 )
                             }
+                            AppDestination.PROPRIETARIO_DASHBOARD -> {
+                                ProprietarioDashboardScreen(
+                                    products = produtosAdmin,
+                                    storeName = adminAuthState.storeName.ifBlank { "Casa da Faxina" },
+                                    onBackToStore = {
+                                        currentScreen = AppDestination.APP_MAIN
+                                    },
+                                    onOpenGestaoLoja = {
+                                        adminPanelInitialTab = 0
+                                        currentScreen = AppDestination.ADMIN_PANEL
+                                    },
+                                    onOpenGerenciarAdmins = {
+                                        adminPanelInitialTab = 2
+                                        currentScreen = AppDestination.ADMIN_PANEL
+                                    },
+                                    onOpenMetricas = {
+                                        metricsReturnDestination = AppDestination.PROPRIETARIO_DASHBOARD
+                                        currentScreen = AppDestination.ADMIN_METRICS
+                                    },
+                                    onOpenSuporteTecnico = {
+                                        currentScreen = AppDestination.SUPORTE_TECNICO
+                                    },
+                                    onOpenSegurancaSessoes = {
+                                        currentScreen = AppDestination.SEGURANCA_SESSOES
+                                    },
+                                    passwordChangeResult = adminAuthState.passwordChangeResult,
+                                    passwordChangeBusy = adminAuthState.isBusy,
+                                    onChangeMasterPassword = adminAuthViewModel::changeMasterPassword,
+                                    onClearPasswordChangeResult = adminAuthViewModel::clearPasswordChangeResult
+                                )
+                            }
                             AppDestination.ADMIN_PANEL -> {
                                 AdminPanelScreen(
                                     products = produtosAdmin,
+                                    initialTab = adminPanelInitialTab,
                                     onBack = {
-                                        currentScreen = AppDestination.APP_MAIN
+                                        currentScreen = if (adminAuthState.selectedProfile == AdminAccessProfile.PROPRIETARIO) {
+                                            AppDestination.PROPRIETARIO_DASHBOARD
+                                        } else {
+                                            AppDestination.APP_MAIN
+                                        }
                                     },
                                     onAddProduct = {
                                         produtoEmEdicao = null
@@ -263,6 +363,7 @@ class MainActivity : ComponentActivity() {
                                         }
                                     },
                                     onViewMetrics = {
+                                        metricsReturnDestination = AppDestination.ADMIN_PANEL
                                         currentScreen = AppDestination.ADMIN_METRICS
                                     },
                                     passwordChangeResult = adminAuthState.passwordChangeResult,
@@ -286,7 +387,7 @@ class MainActivity : ComponentActivity() {
                                     topAddedProducts = topProducts,
                                     averageUsageMillis = averageUsageMillis.longValue,
                                     onBack = {
-                                        currentScreen = AppDestination.ADMIN_PANEL
+                                        currentScreen = metricsReturnDestination
                                     }
                                 )
                             }
@@ -307,6 +408,28 @@ class MainActivity : ComponentActivity() {
                                             }
                                         }
                                         produtoEmEdicao = null
+                                    }
+                                )
+                            }
+                            AppDestination.SUPORTE_TECNICO -> {
+                                SuporteTecnicoScreen(
+                                    onBack = {
+                                        currentScreen = AppDestination.PROPRIETARIO_DASHBOARD
+                                    },
+                                    onIrParaDiagnostico = {
+                                        adminPanelInitialTab = 0
+                                        currentScreen = AppDestination.ADMIN_PANEL
+                                    }
+                                )
+                            }
+                            AppDestination.SEGURANCA_SESSOES -> {
+                                SegurancaSessoesScreen(
+                                    onBack = {
+                                        currentScreen = AppDestination.PROPRIETARIO_DASHBOARD
+                                    },
+                                    onChangeMasterPassword = {
+                                        metricsReturnDestination = AppDestination.SEGURANCA_SESSOES
+                                        currentScreen = AppDestination.PROPRIETARIO_DASHBOARD
                                     }
                                 )
                             }
@@ -357,7 +480,10 @@ class MainActivity : ComponentActivity() {
                                         )
                                     },
                                     onFalarComAtendente = {
-                                        WhatsAppHelper.abrirSuporte(this@MainActivity)
+                                        WhatsAppHelper.abrirSuporte(
+                                            context = this@MainActivity,
+                                            usuario = usuarioAtivo
+                                        )
                                     },
                                     onSairDaConta = {
                                         sessionManager.limparSessao()

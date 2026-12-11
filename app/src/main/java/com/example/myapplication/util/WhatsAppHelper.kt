@@ -79,10 +79,23 @@ object WhatsAppHelper {
 
     fun abrirSuporte(
         context: Context,
+        usuario: Usuario? = null,
         numeroDestino: String = numeroSarinhaWhatsApp,
         mensagemInicial: String = "Olá, Equipe Casa da Faxina! Tudo bem? Estou no aplicativo e gostaria de tirar uma dúvida sobre os produtos."
     ) {
-        abrirWhatsApp(context, numeroDestino, mensagemInicial)
+        val usuarioResolvido = usuario ?: runCatching { SessionManager(context).obterUsuario() }.getOrNull()
+        val nome = if (usuarioResolvido != null && usuarioResolvido.nome.isNotBlank()) {
+            usuarioResolvido.nome.trim()
+        } else {
+            "Visitante"
+        }
+        val telefone = if (usuarioResolvido != null && usuarioResolvido.telefone.isNotBlank()) {
+            usuarioResolvido.telefone.trim()
+        } else {
+            "Não informado"
+        }
+        val mensagemCompleta = "$mensagemInicial\n\n👤 *Cliente:* $nome\n📱 *WhatsApp:* $telefone"
+        abrirWhatsApp(context, numeroDestino, mensagemCompleta)
     }
 
     private fun abrirWhatsApp(context: Context, telefone: String, mensagem: String) {
