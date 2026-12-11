@@ -112,7 +112,13 @@ class MainActivity : ComponentActivity() {
                         entities.map { it.toProduto() }
                     }
                 }
-                val produtosAdmin by produtosFlow.collectAsState(initial = emptyList())
+                val produtosAdminState by produtosFlow.collectAsState(initial = emptyList())
+                val todosProdutosIniciais = remember {
+                    (produtosExemplo + todosProdutosCategorias).distinctBy { it.id }
+                }
+                val produtosAdmin = remember(produtosAdminState, todosProdutosIniciais) {
+                    produtosAdminState.ifEmpty { todosProdutosIniciais }
+                }
                 val adminAuthState by adminAuthViewModel.uiState.collectAsState()
                 var currentScreen by remember { mutableStateOf(AppDestination.SPLASH) }
                 var adminPanelInitialTab by remember { mutableIntStateOf(0) }

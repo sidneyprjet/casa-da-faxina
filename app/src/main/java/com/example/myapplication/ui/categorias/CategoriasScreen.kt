@@ -301,11 +301,11 @@ fun CategoriasScreen(
             Pair(resultado, "Resultados para \"$query\" ($contagem)")
         } else {
             val lista = when (filtroAtivo) {
-                "Pisos"        -> products.filter { it.categoria == "Pisos" }
-                "Tecidos"      -> products.filter { it.categoria == "Tecidos" }
-                "Acessórios"   -> products.filter { it.categoria == "Acessórios" }
-                "Promoções"    -> products.filter { it.preco <= 30.0 }
-                "Mais Vendidos"-> products.filter { it.id in listOf("1", "2", "3", "5", "6", "9") }
+                "Pisos"        -> products.filter { it.categoria.contains("Piso", ignoreCase = true) || it.categoria == "Limpadores" || it.id in listOf("1", "2", "3", "4", "5", "7", "10", "11", "12", "15") }
+                "Tecidos"      -> products.filter { it.categoria.contains("Tecido", ignoreCase = true) || it.id in listOf("8", "13", "14") }
+                "Acessórios"   -> products.filter { it.categoria.contains("Acessóri", ignoreCase = true) || it.id in listOf("6", "9", "16") }
+                "Promoções"    -> products.filter { it.emPromocao || it.preco <= 30.0 }
+                "Mais Vendidos"-> products.filter { it.maisVendido || it.id in listOf("1", "2", "3", "5", "6", "9") }
                 else           -> products
             }
             val titulo = when (filtroAtivo) {
