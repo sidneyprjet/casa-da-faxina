@@ -561,10 +561,12 @@ fun CarrinhoScreen(
                                         .salvarPedido(protocolo, subtotal, enderecoCompleto)
                                 } catch (_: Exception) {}
 
+                                val usuarioLogado = com.example.myapplication.data.local.SessionManager(context).obterUsuario()
+
                                 WhatsAppHelper.enviarPedido(
                                     context = context,
                                     itens = itens,
-                                    usuario = null,
+                                    usuario = usuarioLogado,
                                     enderecoEntrega = enderecoCompleto,
                                     protocoloPedido = protocolo
                                 )
