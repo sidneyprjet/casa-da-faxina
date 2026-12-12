@@ -1206,7 +1206,7 @@ fun HomeBottomBar(
     NavigationBar(
         containerColor = FundoBranco,
         tonalElevation = 8.dp,
-        modifier = Modifier.shadow(8.dp).padding(horizontal = 8.dp)
+        modifier = Modifier.padding(horizontal = 8.dp).shadow(8.dp)
     ) {
         HomeTab.entries.forEach { tab ->
             val isSelected = selectedTab == tab
